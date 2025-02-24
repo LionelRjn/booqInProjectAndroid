@@ -11,11 +11,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.google.gson.Gson
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.common.Barcode
 import fr.uge.booqin.ui.theme.BooqInTheme
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import kotlinx.coroutines.runBlocking
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import kotlin.system.exitProcess
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +46,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
     )
 }
 
-/*@Preview(showBackground = true)
+@Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     BooqInTheme {
@@ -50,17 +54,36 @@ fun GreetingPreview() {
     }
 }
 
-@Serializable
+// TESTING lib
 data class Data(val a: Int, val b: String)
 
-fun main() {
-    val json = Json.encodeToString(Data(42, "str"))
-    println(json)
-    println(Json.decodeFromString<Data>(json))
+data class UserResponse(val results: List<User>)
+data class User(val email: String, val phone: String)
 
+interface UserService {
+    @GET("/api")
+    suspend fun getUsers(): UserResponse
+}
+
+fun main(): Unit = runBlocking {
+    val json = Gson().toJson(Data(42, "str"))
+    println(json)
+    println(Gson().fromJson(json, Data::class.java))
+
+    // mlkit import test
     val options = BarcodeScannerOptions.Builder()
         .setBarcodeFormats(
             Barcode.FORMAT_QR_CODE,
             Barcode.FORMAT_AZTEC)
         .build()
-}*/
+
+    val service = Retrofit.Builder()
+        .baseUrl("https://randomuser.me/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+        .create(UserService::class.java)
+
+    val users = service.getUsers()
+    println(users)
+    exitProcess(0)
+}
