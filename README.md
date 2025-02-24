@@ -18,14 +18,15 @@ java -cp h2-{version}.jar org.h2.tools.Server -ifNotExists &
 cd target
 java -jar original-booqin-mokeddem-1.0-SNAPSHOT.jar
 ```
+- Ouvrir le projet sur Android Studio et cliquer sur **Run**
 
 ### Accès au serveur sur l'émulateur d'Android Studio
 
 - Lancer l'émulateur sur Android Studio puis taper les commandes suivantes :
 ```shell
-cd Android/Sdk/platform-tools/
+cd ~/Android/Sdk/platform-tools/
 ./adb reverse tcp:8080 tcp:8080
 ```
-Par défaut le dossier **Android** se trouve dans le répertoire personnel.
+Sur linux, le dossier **Android** se trouve par défaut dans le répertoire personnel.
 
 - (**Optionnel**) Tester le bon fonctionnement du serveur sur l'émulateur en tapant son adresse dans un navigateur web : `localhost:8080`
