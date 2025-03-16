@@ -27,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
@@ -77,7 +79,7 @@ fun BookDetailContent(bookResponse: BookResponse) {
             bitmap?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
-                    contentDescription = "Couverture du livre",
+                    contentDescription = stringResource(R.string.book_detail_cover),
                     modifier = Modifier
                         .size(200.dp)
                         .clip(RoundedCornerShape(8.dp))
@@ -90,7 +92,7 @@ fun BookDetailContent(bookResponse: BookResponse) {
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Pas d'image", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.book_detail_cover_no_image), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -112,16 +114,16 @@ fun BookDetailContent(bookResponse: BookResponse) {
         }
 
         item {
-            Text(text = "Auteur : ${book.author.name}", style = MaterialTheme.typography.bodyMedium)
-            Text(text = "Éditeur : ${book.publisher} (${book.publishedYear})", style = MaterialTheme.typography.bodySmall)
-            Text(text = "Année de publication : ${book.publishedYear}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "Pages : ${book.pagesCount}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "ISBN-10 : ${book.isbn10 ?: "N/A"}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "ISBN-13 : ${book.isbn13 ?: "N/A"}", style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.book_detail_author, book.author.name), style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(R.string.book_detail_publisher, book.publisher), style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.book_detail_published_year, book.publishedYear), style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.book_detail_pages, book.pagesCount), style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.book_detail_isbn_10, book.isbn10 ?: "N/A"), style = MaterialTheme.typography.bodySmall)
+            Text(text = stringResource(R.string.book_detail_isbn_13, book.isbn13 ?: "N/A"), style = MaterialTheme.typography.bodySmall)
         }
 
         item {
-            Text(text = "Description :\n${book.description ?: ""}", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.book_detail_description, book.description ?: ""), style = MaterialTheme.typography.bodyLarge)
         }
 
         item {

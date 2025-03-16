@@ -9,4 +9,11 @@
     <string name="side_bar_book_register_form">Formulaire</string>
     <string name="side_bar_book_register_scanner">Scanneur ISBN</string>
     <string name="bottom_bar_notifications">Notifications</string>
+    <string name="book_detail_cover">Couverture du livre</string>
+    <string name="book_detail_cover_no_image">Pas d\'image</string>
+    <string name="book_detail_author">Auteur : %1$s</string>
+    <string name="book_detail_publisher">Éditeur : %1$s</string>
+    <string name="book_detail_published_year">Année de publication : %1$d</string>
+    <string name="book_detail_pages">Pages : %1$d</string>
+    <string name="book_detail_description">Description :\n%1$s</string>
 </resources>

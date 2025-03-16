@@ -9,4 +9,13 @@
     <string name="side_bar_book_register_form">Form</string>
     <string name="side_bar_book_register_scanner">ISBN Scanner</string>
     <string name="bottom_bar_notifications">Notifications</string>
+    <string name="book_detail_cover">Book cover</string>
+    <string name="book_detail_cover_no_image">No image</string>
+    <string name="book_detail_author">Author : %1$s</string>
+    <string name="book_detail_publisher">Publisher : %1$s</string>
+    <string name="book_detail_published_year">Published year : %1$d</string>
+    <string name="book_detail_pages">Pages : %1$d</string>
+    <string name="book_detail_isbn_10" translatable="false">ISBN-10 : %1$s</string>
+    <string name="book_detail_isbn_13" translatable="false">ISBN-13 : %1$s</string>
+    <string name="book_detail_description">Description :\n%1$s</string>
 </resources>
