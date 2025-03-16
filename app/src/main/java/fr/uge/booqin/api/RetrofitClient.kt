@@ -20,7 +20,7 @@ object RetrofitClient {
         .build()
 
     private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl("http://localhost:8080/api/v1/") // Remplace par ton URL d'API
+        .baseUrl("http://localhost:8080/api/v1/")
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .client(client)
         .build()
