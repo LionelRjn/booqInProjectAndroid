@@ -1,0 +1,135 @@
+package fr.uge.booqin.navigation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import fr.uge.booqin.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+@Composable
+fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState) {
+    val scope = rememberCoroutineScope()
+    var isSettingsExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
+        Spacer(Modifier.height(12.dp))
+        Text("Menu latéral", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+        HorizontalDivider()
+
+        listOf(Screen.Home, Screen.Search, /*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
+            DrawerItem(
+                screen = screen,
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                isSelected = currentRoute(navController) == screen.route
+            )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        ExpandableDrawerItem(
+            title = stringResource(R.string.side_bar_add_book),
+            navController = navController,
+            drawerState = drawerState,
+            scope = scope,
+            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner),
+            isExpanded = isSettingsExpanded,
+            onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }
+        )
+
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+fun DrawerItem(
+    screen: Screen,
+    navController: NavHostController,
+    drawerState: DrawerState,
+    scope: CoroutineScope,
+    isSelected: Boolean
+) {
+    NavigationDrawerItem(
+        label = { Text(stringResource(screen.labelResId)) },
+        selected = isSelected,
+        icon = screen.icon,
+        onClick = {
+            scope.launch { drawerState.close() }
+            navController.navigate(screen.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        },
+        shape = RectangleShape
+    )
+}
+
+@Composable
+fun ExpandableDrawerItem(
+    title: String,
+    navController: NavHostController,
+    drawerState: DrawerState,
+    scope: CoroutineScope,
+    subItems: List<Screen>,
+    isExpanded: Boolean,
+    onToggleExpand: () -> Unit
+) {
+    NavigationDrawerItem(
+        label = { Text(title) },
+        selected = false,
+        icon = {
+            Icon(
+                imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = if (isExpanded) stringResource(R.string.sub_menu_reduce) else stringResource(R.string.sub_menu_develop)
+            )
+        },
+        onClick = onToggleExpand,
+        shape = RectangleShape
+    )
+
+    // sub-menu
+    if (isExpanded) {
+        Column(modifier = Modifier.padding(start = 32.dp)) {
+            subItems.forEach { screen ->
+                DrawerItem(
+                    screen = screen,
+                    navController = navController,
+                    drawerState = drawerState,
+                    scope = scope,
+                    isSelected = currentRoute(navController) == screen.route
+                )
+            }
+        }
+    }
+}

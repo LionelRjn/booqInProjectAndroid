@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_menu_reduce">Réduire</string>
+    <string name="sub_menu_develop">Développer</string>
+    <string name="bottom_bar_home">Accueil</string>
+    <string name="bottom_bar_search">Rechercher</string>
+    <string name="bottom_bar_profile">Profil</string>
+    <string name="side_bar_add_book">Ajouter un livre</string>
+    <string name="side_bar_book_register_form">Formulaire</string>
+    <string name="side_bar_book_register_scanner">Scanneur ISBN</string>
+</resources>

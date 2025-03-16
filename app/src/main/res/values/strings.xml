@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">BooqIn</string>
+    <string name="app_name" translatable="false">BooqIn</string>
+    <string name="sub_menu_reduce">Reduce</string>
+    <string name="sub_menu_develop">Develop</string>
+    <string name="bottom_bar_home">Home</string>
+    <string name="bottom_bar_search">Search</string>
+    <string name="bottom_bar_profile">Profile</string>
+    <string name="side_bar_add_book">Add a book</string>
+    <string name="side_bar_book_register_form">Form</string>
+    <string name="side_bar_book_register_scanner">ISBN Scanner</string>
 </resources>
