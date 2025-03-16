@@ -10,7 +10,7 @@ import androidx.navigation.NavHostController
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
-    val screens = listOf(Screen.Home, Screen.Search, Screen.Profile)
+    val screens = listOf(Screen.Home, Screen.Search, Screen.Notifications, Screen.Profile)
     val currentRoute = currentRoute(navController)
 
     NavigationBar {

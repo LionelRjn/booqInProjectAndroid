@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,7 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
 import fr.uge.booqin.book.BookDetailScreen
-import fr.uge.booqin.book.ScanISBNScreen
+import fr.uge.booqin.book.ISBNScannerScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
@@ -45,14 +46,12 @@ sealed class Screen(val route: String, val labelResId: Int, val icon: @Composabl
     // bottom bar
     data object Home : Screen("home", R.string.bottom_bar_home, { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.bottom_bar_home)) })
     data object Search : Screen("search", R.string.bottom_bar_search, { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.bottom_bar_search)) })
+    data object Notifications : Screen("notifications", R.string.bottom_bar_notifications, { Icon(Icons.Outlined.Notifications, contentDescription = stringResource(R.string.bottom_bar_notifications)) })
     data object Profile : Screen("profile", R.string.bottom_bar_profile, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.bottom_bar_profile)) })
 
     // side bar
-    data object BookRegisterForm : Screen("bookForm", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
+    data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
-    //data object Account : Screen("account", "Compte", { Icon(Icons.Outlined.Person, contentDescription = "Compte") })
-    //data object Privacy : Screen("privacy", "Confidentialité", { Icon(Icons.Outlined.Lock, contentDescription = "Confidentialité") })
-    //data object Notifications : Screen("notifications", "Notifications", { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") })
 
     data object BookDetail : Screen("book_detail/{id}", 0, {})
 
@@ -110,17 +109,23 @@ fun NavigationHost(navController: NavHostController) {
         /*Screen.allScreens.forEach { screen ->
             composable(screen.route) { ScreenContent(stringResource(screen.labelResId)) }
         }*/
-        composable(Screen.Home.route) { ScreenContent("Écran Accueil") }
-        composable(Screen.Search.route) { ScreenContent("Écran Shorts") }
-        composable(Screen.Profile.route) { ScreenContent("Écran Profil") }
-        composable(Screen.Scanner.route) { ScanISBNScreen(navController) }
+        composable(Screen.Home.route) { ScreenContent("Accueil") }
+        composable(Screen.Search.route) { ScreenContent("Recherche") }
+        composable(Screen.Notifications.route) { ScreenContent("Notifications") }
+        composable(Screen.Profile.route) { BookPageTest(navController) }
+        composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
 
         composable(Screen.BookDetail.route,
-            arguments = listOf(navArgument("id") { type = NavType.IntType })) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("id") ?: -1
-            BookDetailScreen(id)
+            arguments = listOf(navArgument("id") { type = NavType.LongType })) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: -1
+            BookDetailScreen(navController, id)
         }
     }
+}
+
+@Composable
+fun BookPageTest(navController: NavHostController) {
+    navController.navigate("book_detail/252")
 }
 
 @Composable fun ScreenContent(title: String) {

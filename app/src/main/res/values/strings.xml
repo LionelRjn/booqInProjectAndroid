@@ -8,4 +8,5 @@
     <string name="side_bar_add_book">Add a book</string>
     <string name="side_bar_book_register_form">Form</string>
     <string name="side_bar_book_register_scanner">ISBN Scanner</string>
+    <string name="bottom_bar_notifications">Notifications</string>
 </resources>

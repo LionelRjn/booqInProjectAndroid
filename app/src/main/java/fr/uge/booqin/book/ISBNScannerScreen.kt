@@ -20,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,32 +43,30 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 @Composable
-fun ScanISBNScreen(navController: NavHostController, viewModel: BookViewModel = viewModel()) {
-    val bookResponse by viewModel.bookResponse.collectAsState()
+fun ISBNScannerScreen(navController: NavHostController, viewModel: BookViewModel = viewModel()) {
+    val bookIdResponse by viewModel.bookIdResponse.collectAsState()
     var scannedISBN by remember { mutableStateOf<String?>(null) }
     var cameraClosed by remember { mutableStateOf(false) }
-    var apiCall by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(scannedISBN) {
         scannedISBN?.let { isbn ->
-            Log.i("isbn", "api call: ${++apiCall}")
             viewModel.fetchBookByISBN(isbn)
         }
     }
 
-    when (bookResponse) {
+    when (bookIdResponse) {
         is ApiResponse.Loading -> {
             Text("Recherche du livre en cours...", textAlign = TextAlign.Center)
         }
 
         is ApiResponse.Success -> {
-            val book = (bookResponse as ApiResponse.Success<BookPageID>).data
+            val book = (bookIdResponse as ApiResponse.Success<BookPageID>).data
             cameraClosed = true
             navController.navigate("book_detail/${book.id}")
         }
 
         is ApiResponse.Error -> {
-            val error = (bookResponse as ApiResponse.Error)
+            val error = (bookIdResponse as ApiResponse.Error)
             Text("Erreur : ${error.message} (Code ${error.code ?: "?"})", textAlign = TextAlign.Center)
         }
     }
@@ -82,6 +79,8 @@ fun ScanISBNScreen(navController: NavHostController, viewModel: BookViewModel = 
 }
 
 // https://github.com/android/camera-samples/blob/main/CameraX-MLKit/app/src/main/java/com/example/camerax_mlkit/MainActivity.kt
+
+const val REQUIRED_CONSECUTIVE_DETECTIONS = 3
 
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
 @Composable
@@ -113,7 +112,6 @@ fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) 
 
     var lastDetectedISBN by remember { mutableStateOf<String?>(null) }
     var consecutiveDetections by remember { mutableIntStateOf(0) }
-    val REQUIRED_CONSECUTIVE_DETECTIONS = 3
 
     val scanner = remember {
         BarcodeScanning.getClient(

@@ -3,6 +3,7 @@ package fr.uge.booqin.repository
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookPageID
+import fr.uge.booqin.model.book.BookResponse
 import org.json.JSONObject
 import retrofit2.HttpException
 import java.io.IOException
@@ -17,6 +18,22 @@ class BookRepository {
                 400 -> ApiResponse.Error("ISBN invalide", 400)
                 404 -> ApiResponse.Error("Livre non trouvé", 404)
                 else -> ApiResponse.Error("Erreur inconnue", response.code())
+            }
+        } catch (e: IOException) {
+            ApiResponse.Error("Problème de connexion")
+        } catch (e: HttpException) {
+            ApiResponse.Error("Erreur serveur ${e.code()}", e.code())
+        }
+    }
+
+    suspend fun getBookById(id: Long): ApiResponse<BookResponse> {
+        return try {
+            val response = RetrofitClient.bookService.getBookById(id)
+
+            when (response.code()) {
+                200 -> ApiResponse.Success(response.body()!!)
+                404 -> ApiResponse.Error("Livre non trouvé", 404)
+                else -> ApiResponse.Error("Erreur serveur", response.code())
             }
         } catch (e: IOException) {
             ApiResponse.Error("Problème de connexion")
