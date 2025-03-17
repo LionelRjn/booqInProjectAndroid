@@ -2,15 +2,26 @@ package fr.uge.booqin.api.book;
 
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface BookService {
     @POST("books/register-book/{isbn}")
     suspend fun fetchBookByISBN(@Path("isbn") isbn: String): Response<BookPageID>
 
+    @Multipart
+    @POST("books/register-book")
+    suspend fun registerBook(
+        @Part("bookInfos") bookInfos: RequestBody,
+        @Part file: MultipartBody.Part?
+    ): Response<BookPageID>
+
     @GET("books/{id}")
-    suspend fun getBookById(@Path("id") id: Long): Response<BookResponse>
+    suspend fun fetchBookById(@Path("id") id: Long): Response<BookResponse>
 }

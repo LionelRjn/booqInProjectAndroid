@@ -1,6 +1,7 @@
 package fr.uge.booqin.book
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
@@ -13,7 +14,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,12 +22,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -36,44 +39,76 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookPageID
-import fr.uge.booqin.viewmodel.BookViewModel
+import fr.uge.booqin.navigation.Screen
+import fr.uge.booqin.viewmodel.book.IsbnScannerViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 @Composable
-fun ISBNScannerScreen(navController: NavHostController, viewModel: BookViewModel = viewModel()) {
+fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerViewModel = viewModel()) {
+    val context = LocalContext.current
     val bookIdResponse by viewModel.bookIdResponse.collectAsState()
     var scannedISBN by remember { mutableStateOf<String?>(null) }
+    var lastFailedISBN by remember { mutableStateOf<String?>(null) }
     var cameraClosed by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    var loadingToastJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(scannedISBN) {
         scannedISBN?.let { isbn ->
-            viewModel.fetchBookByISBN(isbn)
+            if (isbn != lastFailedISBN) {
+                viewModel.fetchBookByISBN(context, isbn)
+            }
         }
     }
 
     when (bookIdResponse) {
         is ApiResponse.Loading -> {
-            Text("Recherche du livre en cours...", textAlign = TextAlign.Center)
+            LaunchedEffect(bookIdResponse) {
+                loadingToastJob?.cancel()
+                loadingToastJob = coroutineScope.launch {
+                    delay(300)
+                    Toast.makeText(context, context.getString(R.string.scanner_searching), Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         is ApiResponse.Success -> {
+            loadingToastJob?.cancel()
             val book = (bookIdResponse as ApiResponse.Success<BookPageID>).data
             cameraClosed = true
-            navController.navigate("book_detail/${book.id}")
+            LaunchedEffect(Unit) {
+                navController.navigate("book_detail/${book.id}") {
+                    popUpTo(Screen.Scanner.route) { inclusive = true }
+                }
+                viewModel.resetBookIdResponse()
+            }
         }
 
         is ApiResponse.Error -> {
-            val error = (bookIdResponse as ApiResponse.Error)
-            Text("Erreur : ${error.message} (Code ${error.code ?: "?"})", textAlign = TextAlign.Center)
+            LaunchedEffect(bookIdResponse) {
+                loadingToastJob?.cancel()
+                val error = (bookIdResponse as ApiResponse.Error)
+                Toast.makeText(context, error.message, Toast.LENGTH_SHORT).show()
+                lastFailedISBN = scannedISBN
+                scannedISBN = null
+            }
         }
+
+        null -> {}
     }
 
     if (!cameraClosed) {
-        CameraScreen(navController) {
-            scannedISBN = it
+        CameraScreen(navController) { detectedISBN ->
+            if (scannedISBN == null && detectedISBN != lastFailedISBN) {
+                scannedISBN = detectedISBN
+            }
         }
     }
 }
@@ -95,7 +130,7 @@ fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) 
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (!isGranted) {
-            Toast.makeText(context, "Permission caméra refusée", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.camera_permission_denied), Toast.LENGTH_SHORT).show()
             navController.popBackStack()
         }
     }
@@ -130,6 +165,11 @@ fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) 
         )
 
         DisposableEffect(Unit) {
+            val window = (context as Activity).window
+            val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+            windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
             val cameraProvider = cameraProviderFuture.get()
             val cameraSelector = androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA
 
@@ -157,7 +197,6 @@ fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) 
 
                                         if (consecutiveDetections >= REQUIRED_CONSECUTIVE_DETECTIONS) {
                                             onDetectISBN(detectedISBN)
-                                            cameraProvider.unbindAll() // Ferme la caméra une fois l'ISBN validé
                                         }
                                     }
                                 }
@@ -189,6 +228,7 @@ fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) 
                 cameraProvider.unbindAll()
                 scanner.close()
                 cameraExecutor.shutdown()
+                windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
             }
         }
     }

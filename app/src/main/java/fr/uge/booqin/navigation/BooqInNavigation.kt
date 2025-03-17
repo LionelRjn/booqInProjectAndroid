@@ -37,6 +37,7 @@ import androidx.navigation.navArgument
 import fr.uge.booqin.R
 import fr.uge.booqin.book.BookDetailScreen
 import fr.uge.booqin.book.ISBNScannerScreen
+import fr.uge.booqin.book.BookRegisterScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
@@ -53,6 +54,7 @@ sealed class Screen(val route: String, val labelResId: Int, val icon: @Composabl
     data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
 
+    // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
 
     companion object {
@@ -70,6 +72,9 @@ fun App() {
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
+    val currentRoute by navController.currentBackStackEntryAsState()
+    val isCameraScreen = currentRoute?.destination?.route == Screen.Scanner.route
 
     ModalNavigationDrawer(
         drawerContent = {
@@ -94,7 +99,11 @@ fun App() {
                     }
                 )
             },
-            bottomBar = { BottomNavigationBar(navController) }
+            bottomBar = {
+                if (!isCameraScreen) {
+                    BottomNavigationBar(navController)
+                }
+            }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
                 NavigationHost(navController)
@@ -113,6 +122,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.Search.route) { ScreenContent("Recherche") }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
         composable(Screen.Profile.route) { BookPageTest(navController) }
+        composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
 
         composable(Screen.BookDetail.route,

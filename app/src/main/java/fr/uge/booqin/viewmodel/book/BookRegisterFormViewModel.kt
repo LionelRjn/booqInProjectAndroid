@@ -1,0 +1,69 @@
+package fr.uge.booqin.viewmodel.book
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.model.book.BookInfos
+import fr.uge.booqin.model.book.BookPageID
+import fr.uge.booqin.repository.BookRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+class BookRegisterFormViewModel : ViewModel() {
+    private val repository = BookRepository()
+
+    val bookTitle = MutableStateFlow("")
+    val author = MutableStateFlow("")
+    val publisher = MutableStateFlow("")
+    val publishedYear = MutableStateFlow("")
+    val pagesCount = MutableStateFlow("")
+    val isbn10 = MutableStateFlow("")
+    val isbn13 = MutableStateFlow("")
+    val description = MutableStateFlow("")
+    val categories = MutableStateFlow<Set<String>>(emptySet())
+    val cover = MutableStateFlow<ByteArray?>(null)
+
+    val errors = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    private val _formResponse = MutableStateFlow<ApiResponse<BookPageID>?>(null)
+    val formResponse: MutableStateFlow<ApiResponse<BookPageID>?> = _formResponse
+
+    private fun validateFields() {
+        val response = _formResponse.value
+        if (response is ApiResponse.Error && response.code == 400) {
+            errors.value = response.fieldErrors!!
+        }
+    }
+
+    fun addCategory(category: String) {
+        categories.value += category
+    }
+
+    fun removeCategory(category: String) {
+        categories.value -= category
+    }
+
+    fun submitForm(context: Context) {
+        viewModelScope.launch {
+            _formResponse.value = ApiResponse.Loading
+            val book = BookInfos(
+                title = bookTitle.value,
+                author = author.value,
+                publisher = publisher.value,
+                publishedYear = publishedYear.value.toIntOrNull(),
+                pagesCount = pagesCount.value.toIntOrNull(),
+                isbn10 = isbn10.value,
+                isbn13 = isbn13.value,
+                description = description.value,
+                categories = categories.value
+            )
+            _formResponse.value = repository.registerBook(context, book, cover.value)
+            validateFields()
+        }
+    }
+
+    fun resetFormResponse() {
+        _formResponse.value = null
+    }
+}

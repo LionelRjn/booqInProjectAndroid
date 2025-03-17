@@ -11,11 +11,25 @@
     <string name="bottom_bar_notifications">Notifications</string>
     <string name="book_detail_cover">Book cover</string>
     <string name="book_detail_cover_no_image">No image</string>
-    <string name="book_detail_author">Author : %1$s</string>
-    <string name="book_detail_publisher">Publisher : %1$s</string>
-    <string name="book_detail_published_year">Published year : %1$d</string>
-    <string name="book_detail_pages">Pages : %1$d</string>
-    <string name="book_detail_isbn_10" translatable="false">ISBN-10 : %1$s</string>
-    <string name="book_detail_isbn_13" translatable="false">ISBN-13 : %1$s</string>
-    <string name="book_detail_description">Description :\n%1$s</string>
+    <string name="book_detail_author">Author</string>
+    <string name="book_detail_publisher">Publisher</string>
+    <string name="book_detail_published_year">Published year</string>
+    <string name="book_detail_pages">Number of pages</string>
+    <string name="book_detail_isbn_10" translatable="false">ISBN-10</string>
+    <string name="book_detail_isbn_13" translatable="false">ISBN-13</string>
+    <string name="book_detail_description">Description</string>
+    <string name="book_detail_title">Title</string>
+    <string name="book_form_add_category">Add a category</string>
+    <string name="book_form_add_category_button">Add</string>
+    <string name="book_form_register_button">Register</string>
+    <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="scanner_searching">Book search in progress...</string>
+    <string name="book_not_found">Book not found</string>
+    <string name="scanner_not_valid">Invalid ISBN</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="connection_error">Connection error</string>
+    <string name="server_error">Server error</string>
+    <string name="validation_error">Validation error</string>
+    <string name="book_form_registering">Registering the book...</string>
+    <string name="book_form_success">Book successfully registered!</string>
 </resources>

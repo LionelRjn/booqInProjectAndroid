@@ -1,76 +1,82 @@
 package fr.uge.booqin.repository
 
+import android.content.Context
+import android.util.Log
+import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.RetrofitClient
+import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.IOException
 
 class BookRepository {
-    suspend fun fetchBookByISBN(isbn: String): ApiResponse<BookPageID> {
+    suspend fun fetchBookByISBN(context: Context, isbn: String): ApiResponse<BookPageID> {
         return try {
             val response = RetrofitClient.bookService.fetchBookByISBN(isbn)
 
             when (response.code()) {
                 200 -> ApiResponse.Success(response.body()!!)
-                400 -> ApiResponse.Error("ISBN invalide", 400)
-                404 -> ApiResponse.Error("Livre non trouvé", 404)
-                else -> ApiResponse.Error("Erreur inconnue", response.code())
+                400 -> ApiResponse.Error(context.getString(R.string.scanner_not_valid), 400)
+                404 -> ApiResponse.Error(context.getString(R.string.book_not_found), 404)
+                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error("Problème de connexion")
+            ApiResponse.Error(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error("Erreur serveur ${e.code()}", e.code())
+            ApiResponse.Error(context.getString(R.string.server_error), e.code())
         }
     }
 
-    suspend fun getBookById(id: Long): ApiResponse<BookResponse> {
+    suspend fun fetchBookById(context: Context, id: Long): ApiResponse<BookResponse> {
         return try {
-            val response = RetrofitClient.bookService.getBookById(id)
+            val response = RetrofitClient.bookService.fetchBookById(id)
 
             when (response.code()) {
                 200 -> ApiResponse.Success(response.body()!!)
-                404 -> ApiResponse.Error("Livre non trouvé", 404)
-                else -> ApiResponse.Error("Erreur serveur", response.code())
+                404 -> ApiResponse.Error(context.getString(R.string.book_not_found), 404)
+                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error("Problème de connexion")
+            ApiResponse.Error(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error("Erreur serveur ${e.code()}", e.code())
+            ApiResponse.Error(context.getString(R.string.server_error), e.code())
         }
     }
 
-    /*suspend fun submitForm(formData: FormData): ApiResponse<Unit> {
+    suspend fun registerBook(context: Context, book: BookInfos, cover: ByteArray?): ApiResponse<BookPageID> {
         return try {
-            val response = api.submitForm(formData)
+            val bookJson = Json.encodeToString(book)
+            val bookRequestBody = bookJson.toRequestBody("application/json".toMediaTypeOrNull())
 
+            val coverPart = cover?.let {
+                val requestBody = it.toRequestBody("image/*".toMediaTypeOrNull(), 0, it.size)
+                MultipartBody.Part.createFormData("file", "file.jpg", requestBody)
+            }
+
+            val response =  RetrofitClient.bookService.registerBook(bookRequestBody, coverPart)
             when (response.code()) {
-                200 -> ApiResponse.Success(Unit)
+                200 -> ApiResponse.Success(response.body()!!)
                 400 -> {
                     val errorBody = response.errorBody()?.string()
-                    val errors = parseFieldErrors(errorBody)
-                    ApiResponse.Error("Erreur de validation", 400, errors)
+                    val errors = errorBody?.let {
+                        Json.decodeFromString<Map<String, String>>(it)
+                    }
+                    Log.i("parsefields", errors.toString())
+                    ApiResponse.Error(context.getString(R.string.validation_error), 400, errors)
                 }
-                else -> ApiResponse.Error("Erreur inconnue", response.code())
+                409 -> TODO()
+                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error("Problème de connexion")
+            ApiResponse.Error(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error("Erreur serveur ${e.code()}", e.code())
+            ApiResponse.Error(context.getString(R.string.server_error), e.code())
         }
     }
-
-    private fun parseFieldErrors(errorBody: String?): Map<String, String> {
-        return try {
-            val json = JSONObject(errorBody ?: "{}")
-            val errorsJson = json.optJSONObject("errors")
-            errorsJson?.let { obj ->
-                obj.keys().asSequence().associateWith { obj.getString(it) }
-            } ?: emptyMap()
-        } catch (e: Exception) {
-            emptyMap()
-        }
-    }*/
 }
