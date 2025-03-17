@@ -1,5 +1,6 @@
 package fr.uge.booqin.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import fr.uge.booqin.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -35,6 +39,9 @@ import kotlinx.coroutines.launch
 fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState) {
     val scope = rememberCoroutineScope()
     var isSettingsExpanded by remember { mutableStateOf(false) }
+
+    // se souvenir du chemin courant pour ne pas réactiver la caméra (sinon elle se fige)
+    val currentRoute = currentRoute(navController)
 
     Column(
         modifier = Modifier
@@ -51,7 +58,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
                 navController = navController,
                 drawerState = drawerState,
                 scope = scope,
-                isSelected = currentRoute(navController) == screen.route
+                currentRoute
             )
         }
 
@@ -64,6 +71,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             scope = scope,
             subItems = listOf(Screen.BookRegisterForm, Screen.Scanner),
             isExpanded = isSettingsExpanded,
+            currentRoute,
             onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }
         )
 
@@ -77,18 +85,20 @@ fun DrawerItem(
     navController: NavHostController,
     drawerState: DrawerState,
     scope: CoroutineScope,
-    isSelected: Boolean
+    currentRoute: String?
 ) {
     NavigationDrawerItem(
         label = { Text(stringResource(screen.labelResId)) },
-        selected = isSelected,
+        selected = currentRoute == screen.route,
         icon = screen.icon,
         onClick = {
             scope.launch { drawerState.close() }
-            navController.navigate(screen.route) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-                restoreState = true
+            if (currentRoute != screen.route) {
+                navController.navigate(screen.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
             }
         },
         shape = RectangleShape
@@ -103,6 +113,7 @@ fun ExpandableDrawerItem(
     scope: CoroutineScope,
     subItems: List<Screen>,
     isExpanded: Boolean,
+    currentRoute: String?,
     onToggleExpand: () -> Unit
 ) {
     NavigationDrawerItem(
@@ -127,7 +138,7 @@ fun ExpandableDrawerItem(
                     navController = navController,
                     drawerState = drawerState,
                     scope = scope,
-                    isSelected = currentRoute(navController) == screen.route
+                    currentRoute
                 )
             }
         }
