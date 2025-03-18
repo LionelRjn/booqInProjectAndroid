@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
@@ -31,17 +32,17 @@ class BookRepository {
 
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
-                HTTP_BAD_REQUEST -> ApiResponse.Error.defaultError(
+                HTTP_BAD_REQUEST -> ApiResponseGenericError(
                     context.getString(R.string.scanner_not_valid),
                     response.code()
                 )
-                HTTP_NOT_FOUND -> ApiResponse.Error.defaultError(context.getString(R.string.book_not_found), response.code())
-                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
+                HTTP_NOT_FOUND -> ApiResponseGenericError(context.getString(R.string.book_not_found), response.code())
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
+            ApiResponseGenericError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
         }
     }
 
@@ -51,13 +52,13 @@ class BookRepository {
 
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
-                HTTP_NOT_FOUND -> ApiResponse.Error.defaultError(context.getString(R.string.book_not_found), response.code())
-                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
+                HTTP_NOT_FOUND -> ApiResponseGenericError(context.getString(R.string.book_not_found), response.code())
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
+            ApiResponseGenericError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
         }
     }
 
@@ -90,12 +91,12 @@ class BookRepository {
                     Log.i("parse similar book", similarBook.toString())
                     ApiResponse.Error(context.getString(R.string.validation_error), response.code(), RegisterFormErrorResponse(similarBook = similarBook))
                 }
-                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
+            ApiResponseGenericError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
         }
     }
 }
