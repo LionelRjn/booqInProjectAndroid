@@ -35,4 +35,7 @@
     <string name="book_form_resize_image">⚠️ L\'image sera redimensionnée en 190x310.</string>
     <string name="book_form_cover_preview">Prévisualisation de la couverture</string>
     <string name="top_bar_shopping_cart">Panier</string>
+    <string name="error">Erreur</string>
+    <string name="book_form_similar_book_exist">Ce livre existe déjà dans la bibliothèque !</string>
+    <string name="book_form_similar_book_see_details">Appuyez ici pour voir les détails.</string>
 </resources>

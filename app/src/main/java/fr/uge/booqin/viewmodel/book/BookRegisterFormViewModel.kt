@@ -8,10 +8,15 @@ import androidx.lifecycle.viewModelScope
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
+import fr.uge.booqin.model.book.RegisterFormErrorResponse
+import fr.uge.booqin.model.book.SimilarBook
 import fr.uge.booqin.repository.book.BookRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import java.net.HttpURLConnection.HTTP_BAD_REQUEST
+import java.net.HttpURLConnection.HTTP_CONFLICT
+import java.net.HttpURLConnection.HTTP_ENTITY_TOO_LARGE
 
 class BookRegisterFormViewModel : ViewModel() {
     private val repository = BookRepository()
@@ -27,16 +32,19 @@ class BookRegisterFormViewModel : ViewModel() {
     val categories = MutableStateFlow<Set<String>>(emptySet())
     private val imageFile = MutableStateFlow<File?>(null)
 
-    val errors = MutableStateFlow<Map<String, String>>(emptyMap())
+    val errors = MutableStateFlow<Map<String, Any>>(emptyMap())
+    val similarBook = MutableStateFlow<SimilarBook?>(null)
 
     private val _formResponse = MutableStateFlow<ApiResponse<BookPageID>?>(null)
     val formResponse: MutableStateFlow<ApiResponse<BookPageID>?> = _formResponse
 
     private fun validateFields() {
         val response = _formResponse.value
-        if (response is ApiResponse.Error) {
+        if (response is ApiResponse.Error<*>) {
+            val data = response.data as RegisterFormErrorResponse
             when (response.code) {
-                400, 413 -> errors.value = response.fieldErrors!!
+                HTTP_BAD_REQUEST, HTTP_ENTITY_TOO_LARGE -> errors.value = data.fieldErrors!!
+                HTTP_CONFLICT -> similarBook.value = data.similarBook!!
             }
         }
     }
@@ -93,5 +101,7 @@ class BookRegisterFormViewModel : ViewModel() {
 
     fun resetFormResponse() {
         _formResponse.value = null
+        errors.value = emptyMap()
+        similarBook.value = null
     }
 }

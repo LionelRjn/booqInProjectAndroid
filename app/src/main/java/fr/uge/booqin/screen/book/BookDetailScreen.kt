@@ -62,8 +62,8 @@ fun BookDetailScreen(navController: NavHostController, bookId: Long, viewModel: 
             BookDetailContent(book)
         }
 
-        is ApiResponse.Error -> {
-            Text("Erreur : ${(bookResponse as ApiResponse.Error).message}")
+        is ApiResponse.Error<*> -> {
+            Text("${stringResource(R.string.error)} : ${(bookResponse as ApiResponse.Error<*>).message}")
         }
     }
 }

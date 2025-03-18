@@ -89,10 +89,10 @@ fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerVi
             }
         }
 
-        is ApiResponse.Error -> {
+        is ApiResponse.Error<*> -> {
             LaunchedEffect(bookIdResponse) {
                 loadingToastJob?.cancel()
-                val error = (bookIdResponse as ApiResponse.Error)
+                val error = (bookIdResponse as ApiResponse.Error<*>)
                 Toast.makeText(context, error.message, Toast.LENGTH_SHORT).show()
                 lastFailedISBN = scannedISBN
                 scannedISBN = null

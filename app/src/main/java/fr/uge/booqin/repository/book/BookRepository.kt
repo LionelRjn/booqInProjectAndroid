@@ -8,6 +8,8 @@ import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.book.RegisterFormErrorResponse
+import fr.uge.booqin.model.book.SimilarBook
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -16,6 +18,11 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection.HTTP_BAD_REQUEST
+import java.net.HttpURLConnection.HTTP_CONFLICT
+import java.net.HttpURLConnection.HTTP_ENTITY_TOO_LARGE
+import java.net.HttpURLConnection.HTTP_NOT_FOUND
+import java.net.HttpURLConnection.HTTP_OK
 
 class BookRepository {
     suspend fun fetchBookByISBN(context: Context, isbn: String): ApiResponse<BookPageID> {
@@ -23,15 +30,18 @@ class BookRepository {
             val response = RetrofitClient.bookService.fetchBookByISBN(isbn)
 
             when (response.code()) {
-                200 -> ApiResponse.Success(response.body()!!)
-                400 -> ApiResponse.Error(context.getString(R.string.scanner_not_valid), 400)
-                404 -> ApiResponse.Error(context.getString(R.string.book_not_found), 404)
-                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
+                HTTP_BAD_REQUEST -> ApiResponse.Error.defaultError(
+                    context.getString(R.string.scanner_not_valid),
+                    response.code()
+                )
+                HTTP_NOT_FOUND -> ApiResponse.Error.defaultError(context.getString(R.string.book_not_found), response.code())
+                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error(context.getString(R.string.connection_error))
+            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error(context.getString(R.string.server_error), e.code())
+            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
         }
     }
 
@@ -40,14 +50,14 @@ class BookRepository {
             val response = RetrofitClient.bookService.fetchBookById(id)
 
             when (response.code()) {
-                200 -> ApiResponse.Success(response.body()!!)
-                404 -> ApiResponse.Error(context.getString(R.string.book_not_found), 404)
-                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
+                HTTP_NOT_FOUND -> ApiResponse.Error.defaultError(context.getString(R.string.book_not_found), response.code())
+                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error(context.getString(R.string.connection_error))
+            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error(context.getString(R.string.server_error), e.code())
+            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
         }
     }
 
@@ -63,22 +73,29 @@ class BookRepository {
 
             val response =  RetrofitClient.bookService.registerBook(bookRequestBody, coverPart)
             when (response.code()) {
-                200 -> ApiResponse.Success(response.body()!!)
-                400, 413 -> {
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
+                HTTP_BAD_REQUEST, HTTP_ENTITY_TOO_LARGE -> {
                     val errorBody = response.errorBody()?.string()
                     val errors = errorBody?.let {
                         Json.decodeFromString<Map<String, String>>(it)
                     }
                     Log.i("parseErrorFields", errors.toString())
-                    ApiResponse.Error(context.getString(R.string.validation_error), 400, errors)
+                    ApiResponse.Error(context.getString(R.string.validation_error), response.code(), RegisterFormErrorResponse(fieldErrors = errors))
                 }
-                409 -> TODO()
-                else -> ApiResponse.Error(context.getString(R.string.unknown_error), response.code())
+                HTTP_CONFLICT -> {
+                    val errorBody = response.errorBody()?.string()
+                    val similarBook = errorBody?.let {
+                        Json.decodeFromString<SimilarBook>(it)
+                    }
+                    Log.i("parse similar book", similarBook.toString())
+                    ApiResponse.Error(context.getString(R.string.validation_error), response.code(), RegisterFormErrorResponse(similarBook = similarBook))
+                }
+                else -> ApiResponse.Error.defaultError(context.getString(R.string.unknown_error), response.code())
             }
         } catch (e: IOException) {
-            ApiResponse.Error(context.getString(R.string.connection_error))
+            ApiResponse.Error.defaultError(context.getString(R.string.connection_error))
         } catch (e: HttpException) {
-            ApiResponse.Error(context.getString(R.string.server_error), e.code())
+            ApiResponse.Error.defaultError(context.getString(R.string.server_error), e.code())
         }
     }
 }

@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -79,6 +81,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
     val categories by viewModel.categories.collectAsState()
     val formResponse by viewModel.formResponse.collectAsState()
     val errors by viewModel.errors.collectAsState()
+    val similarBook by viewModel.similarBook.collectAsState()
 
     var categoryInput by remember { mutableStateOf("") }
 
@@ -124,7 +127,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("title"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("title")) Text(errors["title"]!!, color = Color.Red)
+            if (errors.containsKey("title")) Text(errors["title"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -135,7 +138,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("author"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("author")) Text(errors["author"]!!, color = Color.Red)
+            if (errors.containsKey("author")) Text(errors["author"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -146,7 +149,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("publisher"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("publisher")) Text(errors["publisher"]!!, color = Color.Red)
+            if (errors.containsKey("publisher")) Text(errors["publisher"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -158,7 +161,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 modifier = Modifier.fillMaxWidth()
             )
             if (errors.containsKey("publishedYear")) Text(
-                errors["publishedYear"]!!,
+                errors["publishedYear"]!!.toString(),
                 color = Color.Red
             )
         }
@@ -171,7 +174,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("pagesCount"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("pagesCount")) Text(errors["pagesCount"]!!, color = Color.Red)
+            if (errors.containsKey("pagesCount")) Text(errors["pagesCount"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -182,7 +185,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("isbn10"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("isbn10")) Text(errors["isbn10"]!!, color = Color.Red)
+            if (errors.containsKey("isbn10")) Text(errors["isbn10"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -193,7 +196,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 isError = errors.containsKey("isbn13"),
                 modifier = Modifier.fillMaxWidth()
             )
-            if (errors.containsKey("isbn13")) Text(errors["isbn13"]!!, color = Color.Red)
+            if (errors.containsKey("isbn13")) Text(errors["isbn13"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -228,7 +231,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                     Text(stringResource(R.string.book_form_add_category_button))
                 }
             }
-            if (errors.containsKey("categories")) Text(errors["categories"]!!, color = Color.Red)
+            if (errors.containsKey("categories")) Text(errors["categories"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -258,7 +261,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 maxLines = 10,
                 minLines = 5
             )
-            if (errors.containsKey("description")) Text(errors["description"]!!, color = Color.Red)
+            if (errors.containsKey("description")) Text(errors["description"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -304,7 +307,37 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                         Text(stringResource(R.string.book_form_delete_image_button))
                     }
 
-                    if (errors.containsKey("cover")) Text(errors["cover"]!!, color = Color.Red)
+                    if (errors.containsKey("cover")) Text(errors["cover"]!!.toString(), color = Color.Red)
+                }
+            }
+        }
+
+        similarBook?.let {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                        .clickable {
+                            navController.navigate("book_detail/${it.id}") {
+                                popUpTo(Screen.BookRegisterForm.route) { inclusive = true }
+                            }
+                        }
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_form_similar_book_exist),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "${it.title} - ${it.author} - ${it.publisher}",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = stringResource(R.string.book_form_similar_book_see_details),
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         }
@@ -383,7 +416,7 @@ fun BookRegisterResponse(bookIdResponse: ApiResponse<BookPageID>?) {
                 )
             }
 
-            is ApiResponse.Error -> {
+            is ApiResponse.Error<*> -> {
                 Text(
                     response.message,
                     color = Color.Red,

@@ -37,4 +37,7 @@
     <string name="book_form_resize_image">⚠️ The image will be resized to 190x310.</string>
     <string name="book_form_cover_preview">Cover preview</string>
     <string name="top_bar_shopping_cart">Shopping cart</string>
+    <string name="error">Error</string>
+    <string name="book_form_similar_book_exist">This book already exists in the library!</string>
+    <string name="book_form_similar_book_see_details">Click here for details.</string>
 </resources>
