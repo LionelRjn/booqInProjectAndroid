@@ -1,7 +1,15 @@
 package fr.uge.booqin.book
 
+import android.Manifest
+import android.Manifest.permission.READ_MEDIA_IMAGES
+import android.net.Uri
+import android.os.Build
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,20 +45,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import coil3.compose.rememberAsyncImagePainter
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.viewmodel.book.BookRegisterFormViewModel
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalPermissionsApi::class)
 @Composable
 fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegisterFormViewModel = viewModel()) {
     val context = LocalContext.current
@@ -67,6 +81,23 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
     val errors by viewModel.errors.collectAsState()
 
     var categoryInput by remember { mutableStateOf("") }
+
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    val imagePermissionState = rememberPermissionState(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            READ_MEDIA_IMAGES
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            READ_MEDIA_IMAGES
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+    )
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        selectedImageUri = uri
+        viewModel.updateCover(context, uri)
+    }
 
     LaunchedEffect(formResponse) {
         if (formResponse is ApiResponse.Success) {
@@ -228,6 +259,54 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 minLines = 5
             )
             if (errors.containsKey("description")) Text(errors["description"]!!, color = Color.Red)
+        }
+
+        item {
+            Button(
+                onClick = {
+                    if (imagePermissionState.status.isGranted) {
+                        imagePickerLauncher.launch("image/*")
+                    } else {
+                        imagePermissionState.launchPermissionRequest()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.book_form_select_image_button))
+            }
+            Text(
+                text = stringResource(R.string.book_form_resize_image),
+                color = Color.Gray,
+                fontSize = 12.sp
+            )
+        }
+
+        if (selectedImageUri != null) {
+            item {
+                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = rememberAsyncImagePainter(selectedImageUri),
+                        contentDescription = stringResource(R.string.book_form_cover_preview),
+                        modifier = Modifier
+                            .size(width = 190.dp, height = 310.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(1.dp, Color.Gray, RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Button(
+                        onClick = {
+                            selectedImageUri = null
+                            viewModel.clearCover()
+                        },
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.book_form_delete_image_button))
+                    }
+
+                    if (errors.containsKey("cover")) Text(errors["cover"]!!, color = Color.Red)
+                }
+            }
         }
 
         item {

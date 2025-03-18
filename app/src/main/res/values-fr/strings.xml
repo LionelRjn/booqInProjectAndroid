@@ -30,4 +30,8 @@
     <string name="validation_error">Erreur de validation</string>
     <string name="book_form_registering">Enregistrement du livre en cours...</string>
     <string name="book_form_success">Livre enregistré avec succès !</string>
+    <string name="book_form_delete_image_button">Supprimer l\'image</string>
+    <string name="book_form_select_image_button">Sélectionner une image</string>
+    <string name="book_form_resize_image">⚠️ L\'image sera redimensionnée en 190x310.</string>
+    <string name="book_form_cover_preview">Prévisualisation de la couverture</string>
 </resources>

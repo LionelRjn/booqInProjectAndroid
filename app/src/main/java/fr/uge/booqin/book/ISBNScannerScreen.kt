@@ -1,12 +1,9 @@
 package fr.uge.booqin.book
 
-import android.Manifest
 import android.app.Activity
-import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -27,13 +24,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -105,7 +105,7 @@ fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerVi
     }
 
     if (!cameraClosed) {
-        CameraScreen(navController) { detectedISBN ->
+        CameraScreen { detectedISBN ->
             if (scannedISBN == null && detectedISBN != lastFailedISBN) {
                 scannedISBN = detectedISBN
             }
@@ -117,31 +117,22 @@ fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerVi
 
 const val REQUIRED_CONSECUTIVE_DETECTIONS = 3
 
-@androidx.annotation.OptIn(ExperimentalGetImage::class)
+@OptIn(ExperimentalGetImage::class)
+@kotlin.OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun CameraScreen(navController: NavHostController, onDetectISBN: (isbn: String) -> Unit) {
+fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val cameraProviderFuture: ListenableFuture<ProcessCameraProvider> =
-        remember { ProcessCameraProvider.getInstance(context) }
-    val cameraExecutor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
+    val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
+    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (!isGranted) {
-            Toast.makeText(context, context.getString(R.string.camera_permission_denied), Toast.LENGTH_SHORT).show()
-            navController.popBackStack()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.CAMERA
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
+    val cameraPermissionState = rememberPermissionState(android.Manifest.permission.CAMERA)
+    if (!cameraPermissionState.status.isGranted) {
+        LaunchedEffect(Unit) {
+            if (!cameraPermissionState.status.shouldShowRationale) {
+                Toast.makeText(context, context.getString(R.string.camera_permission_denied), Toast.LENGTH_SHORT).show()
+            }
+            cameraPermissionState.launchPermissionRequest()
         }
     }
 

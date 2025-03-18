@@ -32,4 +32,8 @@
     <string name="validation_error">Validation error</string>
     <string name="book_form_registering">Registering the book...</string>
     <string name="book_form_success">Book successfully registered!</string>
+    <string name="book_form_select_image_button">Select an image</string>
+    <string name="book_form_delete_image_button">Delete image</string>
+    <string name="book_form_resize_image">⚠️ The image will be resized to 190x310.</string>
+    <string name="book_form_cover_preview">Cover preview</string>
 </resources>

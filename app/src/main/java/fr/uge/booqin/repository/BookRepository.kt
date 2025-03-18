@@ -11,8 +11,10 @@ import fr.uge.booqin.model.book.BookResponse
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
+import java.io.File
 import java.io.IOException
 
 class BookRepository {
@@ -49,25 +51,25 @@ class BookRepository {
         }
     }
 
-    suspend fun registerBook(context: Context, book: BookInfos, cover: ByteArray?): ApiResponse<BookPageID> {
+    suspend fun registerBook(context: Context, book: BookInfos, coverFile: File?): ApiResponse<BookPageID> {
         return try {
             val bookJson = Json.encodeToString(book)
             val bookRequestBody = bookJson.toRequestBody("application/json".toMediaTypeOrNull())
 
-            val coverPart = cover?.let {
-                val requestBody = it.toRequestBody("image/*".toMediaTypeOrNull(), 0, it.size)
-                MultipartBody.Part.createFormData("file", "file.jpg", requestBody)
+            val coverPart = coverFile?.let {
+                val requestBody = it.asRequestBody("image/jpeg".toMediaTypeOrNull())
+                MultipartBody.Part.createFormData("cover", it.name, requestBody)
             }
 
             val response =  RetrofitClient.bookService.registerBook(bookRequestBody, coverPart)
             when (response.code()) {
                 200 -> ApiResponse.Success(response.body()!!)
-                400 -> {
+                400, 413 -> {
                     val errorBody = response.errorBody()?.string()
                     val errors = errorBody?.let {
                         Json.decodeFromString<Map<String, String>>(it)
                     }
-                    Log.i("parsefields", errors.toString())
+                    Log.i("parseErrorFields", errors.toString())
                     ApiResponse.Error(context.getString(R.string.validation_error), 400, errors)
                 }
                 409 -> TODO()
