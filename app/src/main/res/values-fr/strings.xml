@@ -34,4 +34,5 @@
     <string name="book_form_select_image_button">Sélectionner une image</string>
     <string name="book_form_resize_image">⚠️ L\'image sera redimensionnée en 190x310.</string>
     <string name="book_form_cover_preview">Prévisualisation de la couverture</string>
+    <string name="top_bar_shopping_cart">Panier</string>
 </resources>

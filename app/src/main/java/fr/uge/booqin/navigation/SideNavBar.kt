@@ -1,6 +1,5 @@
 package fr.uge.booqin.navigation
 
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -17,8 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import fr.uge.booqin.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -49,10 +45,10 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Menu latéral", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
-        HorizontalDivider()
+        Text(stringResource(R.string.app_name), modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+        HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
-        listOf(Screen.Home, Screen.Search, /*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
+        listOf(Screen.Home, Screen.Search).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,

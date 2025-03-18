@@ -36,4 +36,5 @@
     <string name="book_form_delete_image_button">Delete image</string>
     <string name="book_form_resize_image">⚠️ The image will be resized to 190x310.</string>
     <string name="book_form_cover_preview">Cover preview</string>
+    <string name="top_bar_shopping_cart">Shopping cart</string>
 </resources>

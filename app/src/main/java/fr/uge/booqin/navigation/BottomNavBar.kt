@@ -1,9 +1,12 @@
 package fr.uge.booqin.navigation
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -13,7 +16,7 @@ fun BottomNavigationBar(navController: NavHostController) {
     val screens = listOf(Screen.Home, Screen.Search, Screen.Notifications, Screen.Profile)
     val currentRoute = currentRoute(navController)
 
-    NavigationBar {
+    NavigationBar(modifier = Modifier.height(IntrinsicSize.Min)) {
         screens.forEach { screen ->
             NavigationBarItem(
                 icon = screen.icon,

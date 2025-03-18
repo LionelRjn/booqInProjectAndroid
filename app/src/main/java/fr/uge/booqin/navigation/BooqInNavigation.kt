@@ -3,6 +3,7 @@ package fr.uge.booqin.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Create
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,6 +29,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -44,11 +48,14 @@ import kotlinx.coroutines.launch
 
 // routes
 sealed class Screen(val route: String, val labelResId: Int, val icon: @Composable () -> Unit) {
+    // top bar
+    data object ShoppingCart : Screen("shopping_cart", R.string.top_bar_shopping_cart, { Icon(Icons.Outlined.ShoppingCart, contentDescription = stringResource(R.string.top_bar_shopping_cart)) })
+
     // bottom bar
-    data object Home : Screen("home", R.string.bottom_bar_home, { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.bottom_bar_home)) })
-    data object Search : Screen("search", R.string.bottom_bar_search, { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.bottom_bar_search)) })
-    data object Notifications : Screen("notifications", R.string.bottom_bar_notifications, { Icon(Icons.Outlined.Notifications, contentDescription = stringResource(R.string.bottom_bar_notifications)) })
-    data object Profile : Screen("profile", R.string.bottom_bar_profile, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.bottom_bar_profile)) })
+    data object Home : Screen("home", R.string.bottom_bar_home, { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.bottom_bar_home), modifier = Modifier.size(20.dp)) })
+    data object Search : Screen("search", R.string.bottom_bar_search, { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.bottom_bar_search), modifier = Modifier.size(20.dp)) })
+    data object Notifications : Screen("notifications", R.string.bottom_bar_notifications, { Icon(Icons.Outlined.Notifications, contentDescription = stringResource(R.string.bottom_bar_notifications), modifier = Modifier.size(20.dp)) })
+    data object Profile : Screen("profile", R.string.bottom_bar_profile, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.bottom_bar_profile), modifier = Modifier.size(20.dp)) })
 
     // side bar
     data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
@@ -87,7 +94,7 @@ fun App() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name)) },
+                    title = { },
                     navigationIcon = {
                         IconButton(onClick = {
                             scope.launch {
@@ -96,6 +103,9 @@ fun App() {
                         }) {
                             Icon(Icons.Outlined.Menu, contentDescription = "Menu")
                         }
+                    },
+                    actions = {
+                        TopBarActions(navController)
                     }
                 )
             },
@@ -113,11 +123,32 @@ fun App() {
 }
 
 @Composable
+fun TopBarActions(navController: NavHostController) {
+    val screens = listOf(Screen.ShoppingCart)
+    val currentRoute = currentRoute(navController)
+
+    screens.forEach { screen ->
+        IconButton(onClick = {
+            if (currentRoute != screen.route) {
+                navController.navigate(screen.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        }) {
+            screen.icon()
+        }
+    }
+}
+
+@Composable
 fun NavigationHost(navController: NavHostController) {
     NavHost(navController = navController, startDestination = Screen.Home.route) {
         /*Screen.allScreens.forEach { screen ->
             composable(screen.route) { ScreenContent(stringResource(screen.labelResId)) }
         }*/
+        composable(Screen.ShoppingCart.route) { ScreenContent("Panier") }
         composable(Screen.Home.route) { ScreenContent("Accueil") }
         composable(Screen.Search.route) { ScreenContent("Recherche") }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
