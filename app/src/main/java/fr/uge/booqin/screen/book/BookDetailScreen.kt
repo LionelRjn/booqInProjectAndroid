@@ -1,4 +1,4 @@
-package fr.uge.booqin.book
+package fr.uge.booqin.screen.book
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

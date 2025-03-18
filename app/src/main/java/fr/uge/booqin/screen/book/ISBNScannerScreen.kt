@@ -1,4 +1,4 @@
-package fr.uge.booqin.book
+package fr.uge.booqin.screen.book
 
 import android.app.Activity
 import android.util.Log

@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookPageID
-import fr.uge.booqin.repository.BookRepository
+import fr.uge.booqin.repository.book.BookRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

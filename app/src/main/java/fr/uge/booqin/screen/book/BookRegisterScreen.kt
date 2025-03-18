@@ -1,4 +1,4 @@
-package fr.uge.booqin.book
+package fr.uge.booqin.screen.book
 
 import android.Manifest
 import android.Manifest.permission.READ_MEDIA_IMAGES

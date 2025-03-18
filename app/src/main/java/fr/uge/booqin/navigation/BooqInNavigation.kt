@@ -35,9 +35,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
-import fr.uge.booqin.book.BookDetailScreen
-import fr.uge.booqin.book.ISBNScannerScreen
-import fr.uge.booqin.book.BookRegisterScreen
+import fr.uge.booqin.screen.book.BookDetailScreen
+import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.book.BookRegisterScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running

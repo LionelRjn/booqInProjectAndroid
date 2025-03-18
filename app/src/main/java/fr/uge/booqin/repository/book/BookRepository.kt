@@ -1,4 +1,4 @@
-package fr.uge.booqin.repository
+package fr.uge.booqin.repository.book
 
 import android.content.Context
 import android.util.Log
