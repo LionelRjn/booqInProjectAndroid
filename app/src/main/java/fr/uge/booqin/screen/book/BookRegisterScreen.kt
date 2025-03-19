@@ -181,7 +181,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                     Text(stringResource(R.string.book_form_add_category_button))
                 }
             }
-            if (errors.containsKey("categories")) Text(errors["categories"]!!.toString(), color = Color.Red)
+            errors["categories"]?.let { Text(it, color = Color.Red) }
         }
 
         item {
@@ -241,8 +241,7 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                     ) {
                         Text(stringResource(R.string.book_form_delete_image_button))
                     }
-
-                    if (errors.containsKey("cover")) Text(errors["cover"]!!.toString(), color = Color.Red)
+                    errors["cover"]?.let { Text(it, color = Color.Red) }
                 }
             }
         }
