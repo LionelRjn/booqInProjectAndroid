@@ -76,6 +76,14 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
         )
 
         Spacer(Modifier.height(12.dp))
+
+        DrawerItem(
+            screen = Screen.HiddenGames,
+            navController = navController,
+            drawerState = drawerState,
+            scope = scope,
+            currentRoute
+        )
     }
 }
 

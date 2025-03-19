@@ -43,6 +43,8 @@ import fr.uge.booqin.R
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.games.CodeEntryScreen
+import fr.uge.booqin.screen.games.TicTacToeScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
@@ -132,6 +134,8 @@ sealed class Screen(
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
+
+    data object HiddenGames : Screen("games", R.string.hidden_games, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -231,6 +235,7 @@ fun NavigationHost(navController: NavHostController) {
             val id = backStackEntry.arguments?.getLong("id") ?: -1
             BookDetailScreen(navController, id)
         }
+        composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
     }
 }
 
