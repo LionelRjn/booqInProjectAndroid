@@ -23,7 +23,7 @@ fun BottomNavigationBar(navController: NavHostController) {
                 label = { Text(stringResource(screen.labelResId)) },
                 selected = currentRoute == screen.route,
                 onClick = {
-                   if (currentRoute != screen.route) {
+                    if (currentRoute != screen.route) {
                         navController.navigate(screen.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true

@@ -36,8 +36,16 @@ class BookRepository {
                     context.getString(R.string.scanner_not_valid),
                     response.code()
                 )
-                HTTP_NOT_FOUND -> ApiResponseGenericError(context.getString(R.string.book_not_found), response.code())
-                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
+
+                HTTP_NOT_FOUND -> ApiResponseGenericError(
+                    context.getString(R.string.book_not_found),
+                    response.code()
+                )
+
+                else -> ApiResponseGenericError(
+                    context.getString(R.string.unknown_error),
+                    response.code()
+                )
             }
         } catch (e: IOException) {
             ApiResponseGenericError(context.getString(R.string.connection_error))
@@ -52,8 +60,15 @@ class BookRepository {
 
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
-                HTTP_NOT_FOUND -> ApiResponseGenericError(context.getString(R.string.book_not_found), response.code())
-                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
+                HTTP_NOT_FOUND -> ApiResponseGenericError(
+                    context.getString(R.string.book_not_found),
+                    response.code()
+                )
+
+                else -> ApiResponseGenericError(
+                    context.getString(R.string.unknown_error),
+                    response.code()
+                )
             }
         } catch (e: IOException) {
             ApiResponseGenericError(context.getString(R.string.connection_error))
@@ -62,7 +77,11 @@ class BookRepository {
         }
     }
 
-    suspend fun registerBook(context: Context, book: BookInfos, coverFile: File?): ApiResponse<BookPageID> {
+    suspend fun registerBook(
+        context: Context,
+        book: BookInfos,
+        coverFile: File?
+    ): ApiResponse<BookPageID> {
         return try {
             val bookJson = Json.encodeToString(book)
             val bookRequestBody = bookJson.toRequestBody("application/json".toMediaTypeOrNull())
@@ -72,7 +91,7 @@ class BookRepository {
                 MultipartBody.Part.createFormData("cover", it.name, requestBody)
             }
 
-            val response =  RetrofitClient.bookService.registerBook(bookRequestBody, coverPart)
+            val response = RetrofitClient.bookService.registerBook(bookRequestBody, coverPart)
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
                 HTTP_BAD_REQUEST, HTTP_ENTITY_TOO_LARGE -> {
@@ -81,17 +100,30 @@ class BookRepository {
                         Json.decodeFromString<Map<String, String>>(it)
                     }
                     Log.i("parseErrorFields", errors.toString())
-                    ApiResponse.Error(context.getString(R.string.validation_error), response.code(), RegisterFormErrorResponse(fieldErrors = errors))
+                    ApiResponse.Error(
+                        context.getString(R.string.validation_error),
+                        response.code(),
+                        RegisterFormErrorResponse(fieldErrors = errors)
+                    )
                 }
+
                 HTTP_CONFLICT -> {
                     val errorBody = response.errorBody()?.string()
                     val similarBook = errorBody?.let {
                         Json.decodeFromString<SimilarBook>(it)
                     }
                     Log.i("parse similar book", similarBook.toString())
-                    ApiResponse.Error(context.getString(R.string.validation_error), response.code(), RegisterFormErrorResponse(similarBook = similarBook))
+                    ApiResponse.Error(
+                        context.getString(R.string.validation_error),
+                        response.code(),
+                        RegisterFormErrorResponse(similarBook = similarBook)
+                    )
                 }
-                else -> ApiResponseGenericError(context.getString(R.string.unknown_error), response.code())
+
+                else -> ApiResponseGenericError(
+                    context.getString(R.string.unknown_error),
+                    response.code()
+                )
             }
         } catch (e: IOException) {
             ApiResponseGenericError(context.getString(R.string.connection_error))

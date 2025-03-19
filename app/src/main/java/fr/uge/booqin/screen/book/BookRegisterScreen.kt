@@ -49,8 +49,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,7 +67,10 @@ import fr.uge.booqin.viewmodel.book.BookRegisterFormViewModel
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalPermissionsApi::class)
 @Composable
-fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegisterFormViewModel = viewModel()) {
+fun BookRegisterScreen(
+    navController: NavHostController,
+    viewModel: BookRegisterFormViewModel = viewModel()
+) {
     val context = LocalContext.current
     val state = remember { viewModel }
 
@@ -143,7 +144,9 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 onValueChange = { viewModel.description.value = it },
                 labelRes = R.string.book_detail_description,
                 errorMessage = errors["description"],
-                modifier = Modifier.fillMaxWidth().height(150.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp),
                 minLines = 5,
                 maxLines = 10
             )
@@ -221,7 +224,10 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
 
         if (selectedImageUri != null) {
             item {
-                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Image(
                         painter = rememberAsyncImagePainter(selectedImageUri),
                         contentDescription = stringResource(R.string.book_form_cover_preview),
@@ -251,7 +257,10 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                            shape = RoundedCornerShape(8.dp)
+                        )
                         .clickable {
                             navController.navigate("book_detail/${it.id}") {
                                 popUpTo(Screen.BookRegisterForm.route) { inclusive = true }
@@ -347,7 +356,12 @@ fun CategoryChip(category: String, onRemove: () -> Unit) {
                     .clickable { onRemove() },
                 contentAlignment = Alignment.Center
             ) {
-                Text("X", color = Color.White, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "X",
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
     }
@@ -363,7 +377,10 @@ fun BookRegisterResponse(bookIdResponse: ApiResponse<BookPageID>?) {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CircularProgressIndicator()
-                    Text(stringResource(R.string.book_form_registering), textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.book_form_registering),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 

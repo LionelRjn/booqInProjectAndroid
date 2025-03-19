@@ -42,7 +42,11 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
-fun BookDetailScreen(navController: NavHostController, bookId: Long, viewModel: BookDetailViewModel = viewModel()) {
+fun BookDetailScreen(
+    navController: NavHostController,
+    bookId: Long,
+    viewModel: BookDetailViewModel = viewModel()
+) {
     val context = LocalContext.current
     val bookResponse by viewModel.bookResponse.collectAsState()
 
@@ -52,9 +56,11 @@ fun BookDetailScreen(navController: NavHostController, bookId: Long, viewModel: 
 
     when (bookResponse) {
         is ApiResponse.Loading -> {
-            CircularProgressIndicator(modifier = Modifier
-                .fillMaxSize()
-                .wrapContentSize(Alignment.Center))
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .wrapContentSize(Alignment.Center)
+            )
         }
 
         is ApiResponse.Success -> {
@@ -96,7 +102,11 @@ fun BookDetailContent(bookResponse: BookResponse) {
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.book_detail_cover_no_image), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(R.string.book_detail_cover_no_image),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
         }
@@ -118,16 +128,37 @@ fun BookDetailContent(bookResponse: BookResponse) {
         }
 
         item {
-            Text(text = "${stringResource(R.string.book_detail_author)} : ${book.author.name}", style = MaterialTheme.typography.bodyMedium)
-            Text(text = "${stringResource(R.string.book_detail_publisher)} :  ${book.publisher}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "${stringResource(R.string.book_detail_published_year)} : ${book.publishedYear}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "${stringResource(R.string.book_detail_pages)} : ${book.pagesCount}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "${stringResource(R.string.book_detail_isbn_10)} : ${book.isbn10 ?: "N/A"}", style = MaterialTheme.typography.bodySmall)
-            Text(text = "${stringResource(R.string.book_detail_isbn_13)} : ${book.isbn13 ?: "N/A"}", style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "${stringResource(R.string.book_detail_author)} : ${book.author.name}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "${stringResource(R.string.book_detail_publisher)} :  ${book.publisher}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "${stringResource(R.string.book_detail_published_year)} : ${book.publishedYear}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "${stringResource(R.string.book_detail_pages)} : ${book.pagesCount}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "${stringResource(R.string.book_detail_isbn_10)} : ${book.isbn10 ?: "N/A"}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "${stringResource(R.string.book_detail_isbn_13)} : ${book.isbn13 ?: "N/A"}",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
 
         item {
-            Text(text = "${stringResource(R.string.book_detail_description)} :\n${book.description ?: ""}", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "${stringResource(R.string.book_detail_description)} :\n${book.description ?: ""}",
+                style = MaterialTheme.typography.bodyLarge
+            )
         }
 
         item {

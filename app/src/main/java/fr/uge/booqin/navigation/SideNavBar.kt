@@ -45,7 +45,11 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.app_name), modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(R.string.app_name),
+            modifier = Modifier.padding(16.dp),
+            style = MaterialTheme.typography.titleLarge
+        )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
         listOf(Screen.Home, Screen.Search).forEach { screen ->
@@ -118,7 +122,9 @@ fun ExpandableDrawerItem(
         icon = {
             Icon(
                 imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = if (isExpanded) stringResource(R.string.sub_menu_reduce) else stringResource(R.string.sub_menu_develop)
+                contentDescription = if (isExpanded) stringResource(R.string.sub_menu_reduce) else stringResource(
+                    R.string.sub_menu_develop
+                )
             )
         },
         onClick = onToggleExpand,

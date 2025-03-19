@@ -49,7 +49,10 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 
 @Composable
-fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerViewModel = viewModel()) {
+fun ISBNScannerScreen(
+    navController: NavHostController,
+    viewModel: IsbnScannerViewModel = viewModel()
+) {
     val context = LocalContext.current
     val bookIdResponse by viewModel.bookIdResponse.collectAsState()
     var scannedISBN by remember { mutableStateOf<String?>(null) }
@@ -72,7 +75,11 @@ fun ISBNScannerScreen(navController: NavHostController, viewModel: IsbnScannerVi
                 loadingToastJob?.cancel()
                 loadingToastJob = coroutineScope.launch {
                     delay(300)
-                    Toast.makeText(context, context.getString(R.string.scanner_searching), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.scanner_searching),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -128,7 +135,11 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
     if (!cameraPermissionState.status.isGranted) {
         LaunchedEffect(Unit) {
             if (!cameraPermissionState.status.shouldShowRationale) {
-                Toast.makeText(context, context.getString(R.string.camera_permission_denied), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.camera_permission_denied),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             cameraPermissionState.launchPermissionRequest()
         }
@@ -157,7 +168,8 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
             val window = (context as Activity).window
             val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
             windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
-            windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
             val cameraProvider = cameraProviderFuture.get()
             val cameraSelector = androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA
