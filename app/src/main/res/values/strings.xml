@@ -41,4 +41,13 @@
     <string name="book_form_similar_book_exist">This book already exists in the library!</string>
     <string name="book_form_similar_book_see_details">Click here for details.</string>
     <string name="book_form_similar_book_infos">%1$s by %2$s, published by %3$s in %4$d</string>
+    <string name="code_entry_entrytext">Enter Code</string>
+    <string name="code_entry_validation">Validate</string>
+    <string name="tictactoe_restart">Restart</string>
+    <string name="tictactoe_draw">Draw !</string>
+    <string name="tictactoe_player">Player</string>
+    <string name="tictactoe_haswon">has won !</string>
+    <string name="tictactoe_playerturn">Player Turn :</string>
+    <string name="code_entry_erase">Erase</string>
+    <string name="hidden_games">Hidden Games</string>
 </resources>
