@@ -5,6 +5,9 @@
     <string name="bottom_bar_home">Accueil</string>
     <string name="bottom_bar_search">Rechercher</string>
     <string name="bottom_bar_profile">Profil</string>
+    <string name="side_bar_login">Connexion</string>
+    <string name="side_bar_register">Inscription</string>
+    <string name="side_bar_validation">Validation</string>
     <string name="side_bar_add_book">Ajouter un livre</string>
     <string name="side_bar_book_register_form">Formulaire</string>
     <string name="side_bar_book_register_scanner">Scanneur ISBN</string>

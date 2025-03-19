@@ -7,7 +7,9 @@ sealed class ApiResponse<out T> {
         val message: String,
         val code: Int? = null,
         val data: E? = null
-    ) : ApiResponse<Nothing>()
+    ) : ApiResponse<Nothing>() {
+
+    }
 
     data object Loading : ApiResponse<Nothing>()
 }

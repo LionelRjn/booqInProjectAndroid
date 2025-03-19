@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
@@ -44,7 +45,10 @@ import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
-import fr.uge.booqin.screen.games.TicTacToeScreen
+import fr.uge.booqin.user.LoginScreen
+import fr.uge.booqin.user.RegisterScreen
+import fr.uge.booqin.user.UserProfileScreen
+import fr.uge.booqin.user.ValidationCodeScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
@@ -112,15 +116,13 @@ sealed class Screen(
         })
 
     // side bar
-    data object BookRegisterForm : Screen(
-        "book_form",
-        R.string.side_bar_book_register_form,
-        {
-            Icon(
-                Icons.Outlined.Create,
-                contentDescription = stringResource(R.string.side_bar_book_register_form)
-            )
-        })
+    data object BookRegisterForm : Screen("bookForm", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
+    data object Login : Screen("login", R.string.side_bar_login, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_login)) })
+    data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
+    data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
+    //data object Account : Screen("account", "Compte", { Icon(Icons.Outlined.Person, contentDescription = "Compte") })
+    //data object Privacy : Screen("privacy", "Confidentialité", { Icon(Icons.Outlined.Lock, contentDescription = "Confidentialité") })
+    //data object Notifications : Screen("notifications", "Notifications", { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") })
 
     data object Scanner : Screen(
         "scanner",
@@ -221,11 +223,45 @@ fun NavigationHost(navController: NavHostController) {
         /*Screen.allScreens.forEach { screen ->
             composable(screen.route) { ScreenContent(stringResource(screen.labelResId)) }
         }*/
+        composable(Screen.Home.route) { ScreenContent("Écran Accueil") }
+        composable(Screen.Search.route) { ScreenContent("Écran Shorts") }
+        composable(Screen.Profile.route) { UserProfileScreen() }
+        composable(Screen.Login.route) { LoginScreen(
+            onNavigateToRegister = {
+                navController.navigate("register")
+            },
+            onLoginSuccess = {
+                navController.navigate("profile") {
+                    popUpTo("login") { inclusive = true }
+                }
+            }
+        ) }
+        composable(Screen.Register.route) { RegisterScreen(
+            onNavigateToLogin = {
+                navController.navigate("login") {
+                    popUpTo("register") { inclusive = true }
+                }
+            },
+            onRegistrationSuccess = {
+                navController.navigate("validation") {
+                    popUpTo("register") { inclusive = true }
+                }
+            }
+        ) }
+
+        composable(Screen.ValidationCode.route) { ValidationCodeScreen(
+            onValidationSuccess = {
+                navController.navigate("login") {
+                    popUpTo("validation") { inclusive = true }
+                }
+            }
+        ) }
+
         composable(Screen.ShoppingCart.route) { ScreenContent("Panier") }
         composable(Screen.Home.route) { ScreenContent("Accueil") }
         composable(Screen.Search.route) { ScreenContent("Recherche") }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
-        composable(Screen.Profile.route) { BookPageTest(navController) }
+        composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
 

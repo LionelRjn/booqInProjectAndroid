@@ -1,23 +1,35 @@
 package fr.uge.booqin.api
 
 import fr.uge.booqin.api.book.BookService
+import fr.uge.booqin.api.user.PersistentCookieJar
+import fr.uge.booqin.api.user.UserApiService
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+
 
 object RetrofitClient {
     private val json = Json { ignoreUnknownKeys = true }
+
+    // Utiliser le CookieJar personnalisé
+    private val cookieJar = PersistentCookieJar()
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
+
+
+
     private val client = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
+        .cookieJar(cookieJar) // Ajouter le CookieJar
         .build()
+
 
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl("http://localhost:8080/api/v1/")
@@ -28,4 +40,6 @@ object RetrofitClient {
     // Access API services
     //val userService: UserService by lazy { retrofit.create(UserService::class.java) }
     val bookService: BookService by lazy { retrofit.create(BookService::class.java) }
+    val userApiService: UserApiService by lazy { retrofit.create(UserApiService::class.java) }
+
 }

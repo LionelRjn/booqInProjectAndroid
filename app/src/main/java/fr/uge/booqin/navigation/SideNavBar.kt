@@ -52,7 +52,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
         )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
-        listOf(Screen.Home, Screen.Search).forEach { screen ->
+        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode , Screen.Search/*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,
@@ -85,6 +85,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             currentRoute
         )
     }
+
 }
 
 @Composable
