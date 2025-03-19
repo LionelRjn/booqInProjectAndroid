@@ -274,7 +274,13 @@ fun BookRegisterScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = "${it.title} - ${it.author} - ${it.publisher}",
+                        text = stringResource(
+                            R.string.book_form_similar_book_infos,
+                            it.title,
+                            it.author,
+                            it.publisher,
+                            it.publishedYear
+                        ),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(

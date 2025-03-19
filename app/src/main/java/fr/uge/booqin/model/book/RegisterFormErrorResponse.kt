@@ -7,6 +7,7 @@ data class SimilarBook(
     val id: Int,
     val title: String,
     val publisher: String,
+    val publishedYear: Int,
     val author: String
 )
 

@@ -38,4 +38,5 @@
     <string name="error">Erreur</string>
     <string name="book_form_similar_book_exist">Ce livre existe déjà dans la bibliothèque !</string>
     <string name="book_form_similar_book_see_details">Appuyez ici pour voir les détails.</string>
+    <string name="book_form_similar_book_infos">%1$s par %2$s, éditer par %3$s en %4$d</string>
 </resources>

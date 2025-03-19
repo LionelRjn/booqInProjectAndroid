@@ -40,4 +40,5 @@
     <string name="error">Error</string>
     <string name="book_form_similar_book_exist">This book already exists in the library!</string>
     <string name="book_form_similar_book_see_details">Click here for details.</string>
+    <string name="book_form_similar_book_infos">%1$s by %2$s, published by %3$s in %4$d</string>
 </resources>
