@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -101,7 +102,7 @@ fun TicTacToeBoard(board: List<String>, winner: String?, onBoardClick: (i: Int, 
                         }
                     },
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(60.dp)
                         .padding(4.dp),
                     shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -109,6 +110,7 @@ fun TicTacToeBoard(board: List<String>, winner: String?, onBoardClick: (i: Int, 
                     )
                 ) {
                     Text(
+                        textAlign = TextAlign.Center,
                         text = board[i*3 +j],
                         fontSize = 24.sp,
                         color = Color.White
