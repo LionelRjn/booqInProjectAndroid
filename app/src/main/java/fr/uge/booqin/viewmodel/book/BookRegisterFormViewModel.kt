@@ -32,7 +32,7 @@ class BookRegisterFormViewModel : ViewModel() {
     val categories = MutableStateFlow<Set<String>>(emptySet())
     private val imageFile = MutableStateFlow<File?>(null)
 
-    val errors = MutableStateFlow<Map<String, Any>>(emptyMap())
+    val errors = MutableStateFlow<Map<String, String>>(emptyMap())
     val similarBook = MutableStateFlow<SimilarBook?>(null)
 
     private val _formResponse = MutableStateFlow<ApiResponse<BookPageID>?>(null)

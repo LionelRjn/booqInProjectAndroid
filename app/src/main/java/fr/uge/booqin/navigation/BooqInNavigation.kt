@@ -1,5 +1,6 @@
 package fr.uge.booqin.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -47,7 +48,7 @@ import kotlinx.coroutines.launch
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
 
 // routes
-sealed class Screen(val route: String, val labelResId: Int, val icon: @Composable () -> Unit) {
+sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon: @Composable () -> Unit) {
     // top bar
     data object ShoppingCart : Screen("shopping_cart", R.string.top_bar_shopping_cart, { Icon(Icons.Outlined.ShoppingCart, contentDescription = stringResource(R.string.top_bar_shopping_cart)) })
 

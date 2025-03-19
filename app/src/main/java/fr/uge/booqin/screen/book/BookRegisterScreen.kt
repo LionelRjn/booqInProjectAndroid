@@ -7,6 +7,7 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,22 +71,27 @@ import fr.uge.booqin.viewmodel.book.BookRegisterFormViewModel
 @Composable
 fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegisterFormViewModel = viewModel()) {
     val context = LocalContext.current
-    val title by viewModel.bookTitle.collectAsState()
-    val author by viewModel.author.collectAsState()
-    val publisher by viewModel.publisher.collectAsState()
-    val publishedYear by viewModel.publishedYear.collectAsState()
-    val pagesCount by viewModel.pagesCount.collectAsState()
-    val isbn10 by viewModel.isbn10.collectAsState()
-    val isbn13 by viewModel.isbn13.collectAsState()
-    val description by viewModel.description.collectAsState()
-    val categories by viewModel.categories.collectAsState()
-    val formResponse by viewModel.formResponse.collectAsState()
-    val errors by viewModel.errors.collectAsState()
-    val similarBook by viewModel.similarBook.collectAsState()
+    val state = remember { viewModel }
+
+    val formFields = listOf(
+        Triple(state.bookTitle, R.string.book_detail_title, "title"),
+        Triple(state.author, R.string.book_detail_author, "author"),
+        Triple(state.publisher, R.string.book_detail_publisher, "publisher"),
+        Triple(state.publishedYear, R.string.book_detail_published_year, "publishedYear"),
+        Triple(state.pagesCount, R.string.book_detail_pages, "pagesCount"),
+        Triple(state.isbn10, R.string.book_detail_isbn_10, "isbn10"),
+        Triple(state.isbn13, R.string.book_detail_isbn_13, "isbn13")
+    )
+
+    val description by state.description.collectAsState()
+    val categories by state.categories.collectAsState()
+    val formResponse by state.formResponse.collectAsState()
+    val errors by state.errors.collectAsState()
+    val similarBook by state.similarBook.collectAsState()
 
     var categoryInput by remember { mutableStateOf("") }
-
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+
     val imagePermissionState = rememberPermissionState(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             READ_MEDIA_IMAGES
@@ -119,84 +125,28 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item {
-            OutlinedTextField(
-                value = title,
-                onValueChange = { viewModel.bookTitle.value = it },
-                label = { Text(stringResource(R.string.book_detail_title)) },
-                isError = errors.containsKey("title"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("title")) Text(errors["title"]!!.toString(), color = Color.Red)
+        formFields.forEach { (value, labelRes, errorKey) ->
+            item {
+                BookTextField(
+                    value = value.collectAsState().value,
+                    onValueChange = { value.value = it },
+                    labelRes = labelRes,
+                    errorMessage = errors[errorKey],
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         item {
-            OutlinedTextField(
-                value = author,
-                onValueChange = { viewModel.author.value = it },
-                label = { Text(stringResource(R.string.book_detail_author)) },
-                isError = errors.containsKey("author"),
-                modifier = Modifier.fillMaxWidth()
+            BookTextField(
+                value = description,
+                onValueChange = { viewModel.description.value = it },
+                labelRes = R.string.book_detail_description,
+                errorMessage = errors["description"],
+                modifier = Modifier.fillMaxWidth().height(150.dp),
+                minLines = 5,
+                maxLines = 10
             )
-            if (errors.containsKey("author")) Text(errors["author"]!!.toString(), color = Color.Red)
-        }
-
-        item {
-            OutlinedTextField(
-                value = publisher,
-                onValueChange = { viewModel.publisher.value = it },
-                label = { Text(stringResource(R.string.book_detail_publisher)) },
-                isError = errors.containsKey("publisher"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("publisher")) Text(errors["publisher"]!!.toString(), color = Color.Red)
-        }
-
-        item {
-            OutlinedTextField(
-                value = publishedYear,
-                onValueChange = { viewModel.publishedYear.value = it },
-                label = { Text(stringResource(R.string.book_detail_published_year)) },
-                isError = errors.containsKey("publishedYear"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("publishedYear")) Text(
-                errors["publishedYear"]!!.toString(),
-                color = Color.Red
-            )
-        }
-
-        item {
-            OutlinedTextField(
-                value = pagesCount,
-                onValueChange = { viewModel.pagesCount.value = it },
-                label = { Text(stringResource(R.string.book_detail_pages)) },
-                isError = errors.containsKey("pagesCount"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("pagesCount")) Text(errors["pagesCount"]!!.toString(), color = Color.Red)
-        }
-
-        item {
-            OutlinedTextField(
-                value = isbn10,
-                onValueChange = { viewModel.isbn10.value = it },
-                label = { Text(stringResource(R.string.book_detail_isbn_10)) },
-                isError = errors.containsKey("isbn10"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("isbn10")) Text(errors["isbn10"]!!.toString(), color = Color.Red)
-        }
-
-        item {
-            OutlinedTextField(
-                value = isbn13,
-                onValueChange = { viewModel.isbn13.value = it },
-                label = { Text(stringResource(R.string.book_detail_isbn_13)) },
-                isError = errors.containsKey("isbn13"),
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (errors.containsKey("isbn13")) Text(errors["isbn13"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -247,21 +197,6 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
                     )
                 }
             }
-        }
-
-        item {
-            OutlinedTextField(
-                value = description,
-                onValueChange = { viewModel.description.value = it },
-                label = { Text(stringResource(R.string.book_detail_description)) },
-                isError = errors.containsKey("description"),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
-                maxLines = 10,
-                minLines = 5
-            )
-            if (errors.containsKey("description")) Text(errors["description"]!!.toString(), color = Color.Red)
         }
 
         item {
@@ -355,6 +290,32 @@ fun BookRegisterScreen(navController: NavHostController, viewModel: BookRegister
 
         item {
             BookRegisterResponse(formResponse)
+        }
+    }
+}
+
+@Composable
+fun BookTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    @StringRes labelRes: Int,
+    errorMessage: String?,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+    minLines: Int = 1
+) {
+    Column {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(stringResource(labelRes)) },
+            isError = errorMessage != null,
+            modifier = modifier,
+            maxLines = maxLines,
+            minLines = minLines
+        )
+        if (errorMessage != null) {
+            Text(errorMessage, color = Color.Red)
         }
     }
 }
