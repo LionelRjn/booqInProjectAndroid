@@ -11,18 +11,29 @@ import com.stripe.android.model.ConfirmPaymentIntentParams
 import com.stripe.android.model.PaymentMethodCreateParams
 import com.stripe.android.model.StripeIntent
 import fr.uge.booqin.R
+import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.model.payment.PaymentResponse
+import fr.uge.booqin.repository.payment.PaymentRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class PaymentFormViewModel: ViewModel() {
+    private val repository: PaymentRepository = PaymentRepository()
+    private val _clientSecret = MutableStateFlow<ApiResponse<PaymentResponse>>(ApiResponse.Loading)
+    val clientSecret: StateFlow<ApiResponse<PaymentResponse>> = _clientSecret
     private lateinit var stripe: Stripe
 
-    fun initializeStripe(context: Context) {
+    fun initPayment(context: Context) {
         val stripePublicKey = "pk_test_51QydFxRsRErjFdRQwJMSj8iwG2pxA9e5KlbcVKHGEaMpn8L3nhwFLaVIUAXUmGwb22fyt6YAp9MPbLDIw9LR54LB00BdrOOQ6v"
         stripe = Stripe(context, stripePublicKey)
+        viewModelScope.launch {
+            _clientSecret.value = repository.createIntent(context)
+        }
     }
 
     @SuppressLint("RestrictedApi")
-    fun processPayment(cardNumber: String,
+    fun processPayment(context: Context, cardNumber: String,
                        expiryMonth: Int,
                        expiryYear: Int,
                        cvc: String,
@@ -37,24 +48,46 @@ class PaymentFormViewModel: ViewModel() {
                 )
 
                 val paymentMethodParams = PaymentMethodCreateParams.create(cardParams, null)
-
-                val paymentIntentClientSecret = "client_secret_key" // Todo retrieve client secret from backend
-                val confirmParams = ConfirmPaymentIntentParams.createWithPaymentMethodCreateParams(
-                    paymentMethodCreateParams = paymentMethodParams,
-                    clientSecret = paymentIntentClientSecret
-                )
-
-                val paymentResult = stripe.confirmPaymentIntent(confirmParams)
-
-                if (paymentResult.status != null && paymentResult.status == StripeIntent.Status.Succeeded) {
-                    onStatusUpdate(R.string.payment_success)
+                val clientSecretKey = getClientSecret()
+                if (clientSecretKey == null) {
+                    onStatusUpdate(R.string.payment_error)
                 } else {
-                    onStatusUpdate(R.string.payment_failure)
+                    val confirmParams = ConfirmPaymentIntentParams.createWithPaymentMethodCreateParams(
+                        paymentMethodCreateParams = paymentMethodParams,
+                        clientSecret = clientSecretKey
+                    )
+
+                    val paymentResult = stripe.confirmPaymentIntent(confirmParams)
+                    val backendConfirmation = repository.confirmIntent(context, paymentResult.id!!)
+
+                    if (paymentResult.status != null &&
+                            paymentResult.status == StripeIntent.Status.Succeeded &&
+                            isBackendConfirmationSuccessful(backendConfirmation)) {
+                        onStatusUpdate(R.string.payment_success)
+                    } else {
+                        onStatusUpdate(R.string.payment_failure)
+                    }
                 }
+
             } catch (e: Exception) {
-                onStatusUpdate(R.string.payment_failure)
+                onStatusUpdate(R.string.payment_error)
                 Log.e("Payment error", e.message.toString())
             }
+        }
+    }
+    private fun getClientSecret(): String? {
+        return when (val currentState = _clientSecret.value) {
+            is ApiResponse.Success -> currentState.data.clientSecret
+            else -> null
+        }
+    }
+
+    private fun isBackendConfirmationSuccessful(backendConfirmation: ApiResponse<Boolean>): Boolean {
+        return when (backendConfirmation) {
+            is ApiResponse.Success -> {
+                backendConfirmation.data
+            }
+            else -> false
         }
     }
 }
