@@ -7,8 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stripe.android.Stripe
 import com.stripe.android.confirmPaymentIntent
+import com.stripe.android.model.CardParams
 import com.stripe.android.model.ConfirmPaymentIntentParams
 import com.stripe.android.model.PaymentMethodCreateParams
+import com.stripe.android.model.PaymentMethodOptionsParams
+import com.stripe.android.model.SourceParams
 import com.stripe.android.model.StripeIntent
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
@@ -46,15 +49,15 @@ class PaymentFormViewModel: ViewModel() {
                     expiryYear = expiryYear,
                     cvc = cvc
                 )
+                val params = SourceParams.createCardParams(CardParams(cardNumber, expiryMonth, expiryYear, cvc = cvc))
 
-                val paymentMethodParams = PaymentMethodCreateParams.create(cardParams, null)
                 val clientSecretKey = getClientSecret()
                 if (clientSecretKey == null) {
                     onStatusUpdate(R.string.payment_error)
                 } else {
-                    val confirmParams = ConfirmPaymentIntentParams.createWithPaymentMethodCreateParams(
-                        paymentMethodCreateParams = paymentMethodParams,
-                        clientSecret = clientSecretKey
+                    val confirmParams = ConfirmPaymentIntentParams.createWithSourceParams(params,
+                        clientSecret = clientSecretKey,
+                        returnUrl = "http://localhost:8080/emptyreturn"
                     )
 
                     val paymentResult = stripe.confirmPaymentIntent(confirmParams)
