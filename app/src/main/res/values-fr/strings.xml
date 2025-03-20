@@ -51,4 +51,7 @@
     <string name="tictactoe_playerturn">Tour du joueur :</string>
     <string name="code_entry_erase">Effacer</string>
     <string name="hidden_games">Jeux Cachés</string>
+    <string name="payment_success">Paiement réussi</string>
+    <string name="payment_failure">Echec du paiement</string>
+    <string name="payment_error">Une erreur est survenue lors du paiement</string>
 </resources>

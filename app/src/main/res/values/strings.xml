@@ -53,4 +53,7 @@
     <string name="tictactoe_playerturn">Player Turn :</string>
     <string name="code_entry_erase">Erase</string>
     <string name="hidden_games">Hidden Games</string>
+    <string name="payment_success">Payment Success</string>
+    <string name="payment_failure">Payment Failed</string>
+    <string name="payment_error">An error has occured during Payment</string>
 </resources>
