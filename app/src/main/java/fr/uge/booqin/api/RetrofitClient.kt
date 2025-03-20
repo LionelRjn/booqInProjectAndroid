@@ -1,6 +1,7 @@
 package fr.uge.booqin.api
 
 import fr.uge.booqin.api.book.BookService
+import fr.uge.booqin.api.payment.PaymentService
 import fr.uge.booqin.api.user.PersistentCookieJar
 import fr.uge.booqin.api.user.UserApiService
 import retrofit2.Retrofit
@@ -41,5 +42,6 @@ object RetrofitClient {
     //val userService: UserService by lazy { retrofit.create(UserService::class.java) }
     val bookService: BookService by lazy { retrofit.create(BookService::class.java) }
     val userApiService: UserApiService by lazy { retrofit.create(UserApiService::class.java) }
+    val paymentService : PaymentService by lazy { retrofit.create(PaymentService::class.java)}
 
 }
