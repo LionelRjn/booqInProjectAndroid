@@ -1,3 +1,4 @@
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -85,4 +86,6 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     // Stripe Android SDK
     implementation(libs.stripe.android)
+    // Dot env
+    implementation(libs.dotenv.kotlin)
 }

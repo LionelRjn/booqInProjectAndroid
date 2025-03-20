@@ -56,4 +56,8 @@
     <string name="payment_success">Payment Success</string>
     <string name="payment_failure">Payment Failed</string>
     <string name="payment_error">An error has occured during Payment</string>
+    <string name="payment_form_cardnumber">Card Number</string>
+    <string name="payment_form_expirymonth">Exipiry Month (MM)</string>
+    <string name="payment_form_expiryyear">Expiry Year (AA)</string>
+    <string name="payment_form_paymentbutton">Pay</string>
 </resources>

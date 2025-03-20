@@ -54,4 +54,8 @@
     <string name="payment_success">Paiement réussi</string>
     <string name="payment_failure">Echec du paiement</string>
     <string name="payment_error">Une erreur est survenue lors du paiement</string>
+    <string name="payment_form_cardnumber">Numéro de carte</string>
+    <string name="payment_form_expirymonth">Mois d\'expiration (MM)</string>
+    <string name="payment_form_expiryyear">Année d\'expiration (AA)</string>
+    <string name="payment_form_paymentbutton">Payer</string>
 </resources>

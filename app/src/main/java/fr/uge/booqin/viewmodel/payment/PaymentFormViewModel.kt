@@ -11,15 +11,13 @@ import com.stripe.android.model.ConfirmPaymentIntentParams
 import com.stripe.android.model.PaymentMethodCreateParams
 import com.stripe.android.model.StripeIntent
 import fr.uge.booqin.R
-import fr.uge.booqin.utils.LocalPropertiesUtils
 import kotlinx.coroutines.launch
 
 class PaymentFormViewModel: ViewModel() {
     private lateinit var stripe: Stripe
 
     fun initializeStripe(context: Context) {
-        val stripePublicKey = LocalPropertiesUtils.getProperty("stripe.publickey")
-            ?: throw IllegalStateException("No public stripe key in local.properties !")
+        val stripePublicKey = "pk_test_51QydFxRsRErjFdRQwJMSj8iwG2pxA9e5KlbcVKHGEaMpn8L3nhwFLaVIUAXUmGwb22fyt6YAp9MPbLDIw9LR54LB00BdrOOQ6v"
         stripe = Stripe(context, stripePublicKey)
     }
 
@@ -55,7 +53,7 @@ class PaymentFormViewModel: ViewModel() {
                 }
             } catch (e: Exception) {
                 onStatusUpdate(R.string.payment_failure)
-                Log.d("Payment error", e.message.toString())
+                Log.e("Payment error", e.message.toString())
             }
         }
     }
