@@ -88,4 +88,6 @@ dependencies {
     implementation(libs.stripe.android)
     // Dot env
     implementation(libs.dotenv.kotlin)
+    // More Material Icons
+    implementation(libs.androidx.material.icons.extended)
 }

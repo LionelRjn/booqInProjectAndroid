@@ -63,4 +63,5 @@
     <string name="cart_title">Your Cart</string>
     <string name="cart_remove_book">❌ Remove</string>
     <string name="cart_payment_button">✅ Proceed to Checkout</string>
+    <string name="searchbar_placeholder">Search...</string>
 </resources>

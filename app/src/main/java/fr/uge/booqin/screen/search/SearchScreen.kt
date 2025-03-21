@@ -1,0 +1,247 @@
+package fr.uge.booqin.screen.search
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import fr.uge.booqin.R
+import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.model.search.BookCollectionSearchResult
+import fr.uge.booqin.model.search.BookSearchResult
+import fr.uge.booqin.model.search.SearchCriteria
+import fr.uge.booqin.model.search.SearchResult
+import fr.uge.booqin.model.search.UserSearchResult
+import fr.uge.booqin.utils.book.BookImageComponent
+import fr.uge.booqin.viewmodel.search.SearchViewModel
+
+@Composable
+fun SearchScreen(navController: NavController, viewModel: SearchViewModel = viewModel()) {
+    val context = LocalContext.current
+    val searchResult by viewModel.searchResult.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        SearchBar {criteria, query -> viewModel.search(context, criteria, query)}
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        when(searchResult) {
+            is ApiResponse.Loading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .wrapContentSize(Alignment.Center)
+                )
+            }
+            is ApiResponse.Error<*> -> {
+                Text("${stringResource(R.string.error)} : ${(searchResult as ApiResponse.Error<*>).message}")
+            }
+            is ApiResponse.Success -> {
+                SearchResults((searchResult as ApiResponse.Success<SearchResult>).data)
+            }
+        }
+
+    }
+}
+
+@Composable
+fun SearchBar(onSearch: (SearchCriteria, String) -> Unit) {
+    var searchQuery by remember { mutableStateOf("") }
+    var criteria by remember { mutableStateOf(SearchCriteria.ALL) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CriteriaChooserComponent(criteria) {criteria = it}
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        TextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.weight(1f),
+            placeholder = { Text(stringResource(R.string.searchbar_placeholder)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Rechercher"
+                )
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    if (searchQuery.isNotBlank()) {
+                        onSearch(criteria, searchQuery)
+                    }
+                }
+            )
+        )
+    }
+}
+
+@Composable
+fun CriteriaChooserComponent(criteria: SearchCriteria, onCriteriaSelection: (SearchCriteria) -> Unit) {
+    var isDropdownExpanded by remember { mutableStateOf(false) }
+    Box {
+        Button(
+            onClick = { isDropdownExpanded = true },
+            modifier = Modifier.width(100.dp)
+        ) {
+            Text(criteria.name)
+            Icon(
+                imageVector = Icons.Default.ArrowDropDown,
+                contentDescription = "Ouvrir le menu déroulant"
+            )
+        }
+        DropdownMenu(
+            expanded = isDropdownExpanded,
+            onDismissRequest = { isDropdownExpanded = false }
+        ) {
+            SearchCriteria.entries.forEach { category ->
+                DropdownMenuItem(
+                    text = { Text(category.name) },
+                    onClick = {
+                        onCriteriaSelection(criteria)
+                        isDropdownExpanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchResults(searchResult: SearchResult) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp)
+    ) {
+        if (searchResult.books.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Livres",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+            items(searchResult.books) { book ->
+                BookResultItem(book)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        if (searchResult.collections.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Collections",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                )
+            }
+            items(searchResult.collections) { collection ->
+                CollectionResultItem(collection)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        if (searchResult.users.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Utilisateurs",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                )
+            }
+            items(searchResult.users) { user ->
+                UserResultItem(user)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun BookResultItem(book: BookSearchResult) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BookImageComponent(book.cover, 64)
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column {
+            Text(
+                text = book.title,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = "ISBN-10: ${book.isbn10}, ISBN-13: ${book.isbn13}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+@Composable
+fun CollectionResultItem(collection: BookCollectionSearchResult) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Collections,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp)
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Text(
+            text = collection.title,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+}
+
+@Composable
+fun UserResultItem(user: UserSearchResult) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.AccountCircle,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp)
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Text(
+            text = user.username,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+}

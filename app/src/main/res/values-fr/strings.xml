@@ -61,4 +61,5 @@
     <string name="cart_title">Votre Panier</string>
     <string name="cart_remove_book">❌ Retirer</string>
     <string name="cart_payment_button">✅ Procéder au paiement</string>
+    <string name="searchbar_placeholder">Rechercher...</string>
 </resources>
