@@ -4,6 +4,7 @@ import android.app.Activity
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.OptIn
+import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -20,6 +21,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -120,16 +122,14 @@ fun ISBNScannerScreen(
 
 // https://github.com/android/camera-samples/blob/main/CameraX-MLKit/app/src/main/java/com/example/camerax_mlkit/MainActivity.kt
 
-const val REQUIRED_CONSECUTIVE_DETECTIONS = 3
-
 @OptIn(ExperimentalGetImage::class)
 @kotlin.OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
+fun CameraScreen(requiredConsecutiveDetections: Int = 3, onDetectISBN: (isbn: String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
-    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+    val currentOnDetectISBN by rememberUpdatedState(onDetectISBN)
 
     val cameraPermissionState = rememberPermissionState(android.Manifest.permission.CAMERA)
     if (!cameraPermissionState.status.isGranted) {
@@ -165,6 +165,7 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
         )
 
         DisposableEffect(Unit) {
+            val cameraExecutor = Executors.newSingleThreadExecutor()
             val window = (context as Activity).window
             val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
             windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
@@ -172,7 +173,7 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
             val cameraProvider = cameraProviderFuture.get()
-            val cameraSelector = androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA
+            val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
             val imageAnalysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -196,8 +197,8 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
                                             consecutiveDetections = 1
                                         }
 
-                                        if (consecutiveDetections >= REQUIRED_CONSECUTIVE_DETECTIONS) {
-                                            onDetectISBN(detectedISBN)
+                                        if (consecutiveDetections >= requiredConsecutiveDetections) {
+                                            currentOnDetectISBN(detectedISBN)
                                         }
                                     }
                                 }
@@ -234,4 +235,3 @@ fun CameraScreen(onDetectISBN: (isbn: String) -> Unit) {
         }
     }
 }
-

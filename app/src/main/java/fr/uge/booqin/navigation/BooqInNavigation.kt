@@ -58,93 +58,27 @@ import kotlinx.coroutines.launch
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
 
 // routes
-sealed class Screen(
-    val route: String,
-    @StringRes val labelResId: Int,
-    val icon: @Composable () -> Unit
-) {
+sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon: @Composable () -> Unit) {
     // top bar
-    data object ShoppingCart : Screen(
-        "shopping_cart",
-        R.string.top_bar_shopping_cart,
-        {
-            Icon(
-                Icons.Outlined.ShoppingCart,
-                contentDescription = stringResource(R.string.top_bar_shopping_cart)
-            )
-        })
+    data object ShoppingCart : Screen("shopping_cart", R.string.top_bar_shopping_cart, { Icon(Icons.Outlined.ShoppingCart, contentDescription = stringResource(R.string.top_bar_shopping_cart)) })
 
     // bottom bar
-    data object Home : Screen(
-        "home",
-        R.string.bottom_bar_home,
-        {
-            Icon(
-                Icons.Outlined.Home,
-                contentDescription = stringResource(R.string.bottom_bar_home),
-                modifier = Modifier.size(20.dp)
-            )
-        })
-
-    data object Search : Screen(
-        "search",
-        R.string.bottom_bar_search,
-        {
-            Icon(
-                Icons.Outlined.Search,
-                contentDescription = stringResource(R.string.bottom_bar_search),
-                modifier = Modifier.size(20.dp)
-            )
-        })
-
-    data object Notifications : Screen(
-        "notifications",
-        R.string.bottom_bar_notifications,
-        {
-            Icon(
-                Icons.Outlined.Notifications,
-                contentDescription = stringResource(R.string.bottom_bar_notifications),
-                modifier = Modifier.size(20.dp)
-            )
-        })
-
-    data object Profile : Screen(
-        "profile",
-        R.string.bottom_bar_profile,
-        {
-            Icon(
-                Icons.Outlined.AccountCircle,
-                contentDescription = stringResource(R.string.bottom_bar_profile),
-                modifier = Modifier.size(20.dp)
-            )
-        })
+    data object Home : Screen("home", R.string.bottom_bar_home, { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.bottom_bar_home), modifier = Modifier.size(20.dp)) })
+    data object Search : Screen("search", R.string.bottom_bar_search, { Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.bottom_bar_search), modifier = Modifier.size(20.dp)) })
+    data object Notifications : Screen("notifications", R.string.bottom_bar_notifications, { Icon(Icons.Outlined.Notifications, contentDescription = stringResource(R.string.bottom_bar_notifications), modifier = Modifier.size(20.dp)) })
+    data object Profile : Screen("profile", R.string.bottom_bar_profile, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.bottom_bar_profile), modifier = Modifier.size(20.dp)) })
 
     // side bar
-    data object BookRegisterForm : Screen("bookForm", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
+    data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
     data object Login : Screen("login", R.string.side_bar_login, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_login)) })
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
-    //data object Account : Screen("account", "Compte", { Icon(Icons.Outlined.Person, contentDescription = "Compte") })
-    //data object Privacy : Screen("privacy", "Confidentialité", { Icon(Icons.Outlined.Lock, contentDescription = "Confidentialité") })
-    //data object Notifications : Screen("notifications", "Notifications", { Icon(Icons.Outlined.Notifications, contentDescription = "Notifications") })
-
-    data object Scanner : Screen(
-        "scanner",
-        R.string.side_bar_book_register_scanner,
-        {
-            Icon(
-                painterResource(R.drawable.baseline_photo_camera_24),
-                contentDescription = stringResource(R.string.side_bar_book_register_scanner)
-            )
-        })
+    data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
-
     data object HiddenGames : Screen("games", R.string.hidden_games, {})
-
     data object Payment: Screen("payment", 0, {})
-
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
 
     companion object {

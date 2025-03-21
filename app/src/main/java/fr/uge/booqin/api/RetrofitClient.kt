@@ -14,8 +14,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 
-
-
 object RetrofitClient {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -26,14 +24,10 @@ object RetrofitClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-
-
-
     private val client = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
         .cookieJar(cookieJar) // Ajouter le CookieJar
         .build()
-
 
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl("http://localhost:8080/api/v1/")
@@ -42,7 +36,6 @@ object RetrofitClient {
         .build()
 
     // Access API services
-    //val userService: UserService by lazy { retrofit.create(UserService::class.java) }
     val bookService: BookService by lazy { retrofit.create(BookService::class.java) }
     val userApiService: UserApiService by lazy { retrofit.create(UserApiService::class.java) }
     val paymentService : PaymentService by lazy { retrofit.create(PaymentService::class.java)}

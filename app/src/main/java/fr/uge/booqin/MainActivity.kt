@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.navigation.App
 import fr.uge.booqin.ui.theme.BooqInTheme
 
