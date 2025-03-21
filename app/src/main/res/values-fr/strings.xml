@@ -58,4 +58,7 @@
     <string name="payment_form_expirymonth">Mois d\'expiration (MM)</string>
     <string name="payment_form_expiryyear">Année d\'expiration (AA)</string>
     <string name="payment_form_paymentbutton">Payer</string>
+    <string name="cart_title">Votre Panier</string>
+    <string name="cart_remove_book">❌ Retirer</string>
+    <string name="cart_payment_button">✅ Procéder au paiement</string>
 </resources>

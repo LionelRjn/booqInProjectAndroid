@@ -1,4 +1,4 @@
-package fr.uge.booqin.screen.payment
+package fr.uge.booqin.screen.cart
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
-import fr.uge.booqin.viewmodel.payment.PaymentFormViewModel
+import fr.uge.booqin.viewmodel.cart.PaymentFormViewModel
 
 @Composable
 fun PaymentFormScreen(navController: NavHostController, viewModel: PaymentFormViewModel= viewModel()) {

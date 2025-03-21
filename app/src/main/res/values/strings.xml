@@ -60,4 +60,7 @@
     <string name="payment_form_expirymonth">Exipiry Month (MM)</string>
     <string name="payment_form_expiryyear">Expiry Year (AA)</string>
     <string name="payment_form_paymentbutton">Pay</string>
+    <string name="cart_title">Your Cart</string>
+    <string name="cart_remove_book">❌ Remove</string>
+    <string name="cart_payment_button">✅ Proceed to Checkout</string>
 </resources>

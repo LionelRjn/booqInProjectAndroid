@@ -37,6 +37,7 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
+import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.book.BookDetailViewModel
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -85,30 +86,7 @@ fun BookDetailContent(bookResponse: BookResponse) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            val bitmap = remember(book.cover) { book.cover?.let { decodeBase64Image(it) } }
-            bitmap?.let {
-                Image(
-                    bitmap = it.asImageBitmap(),
-                    contentDescription = stringResource(R.string.book_detail_cover),
-                    modifier = Modifier
-                        .size(200.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                )
-            } ?: run {
-                Box(
-                    modifier = Modifier
-                        .size(200.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(R.string.book_detail_cover_no_image),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            BookImageComponent(book.cover, 200)
         }
 
         item {

@@ -44,8 +44,9 @@ import fr.uge.booqin.R
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
-import fr.uge.booqin.screen.payment.PaymentFormScreen
+import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.user.LoginScreen
 import fr.uge.booqin.user.RegisterScreen
 import fr.uge.booqin.user.UserProfileScreen
@@ -139,6 +140,8 @@ sealed class Screen(
     data object BookDetail : Screen("book_detail/{id}", 0, {})
 
     data object HiddenGames : Screen("games", R.string.hidden_games, {})
+
+    data object Payment: Screen("payment", 0, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -258,7 +261,7 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
-        composable(Screen.ShoppingCart.route) { PaymentFormScreen(navController) }
+        composable(Screen.ShoppingCart.route) { CartScreen(navController) }
         composable(Screen.Home.route) { ScreenContent("Accueil") }
         composable(Screen.Search.route) { ScreenContent("Recherche") }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
