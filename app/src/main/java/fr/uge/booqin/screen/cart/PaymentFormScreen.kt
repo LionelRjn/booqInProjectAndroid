@@ -1,6 +1,7 @@
 package fr.uge.booqin.screen.cart
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +33,7 @@ import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.viewmodel.cart.PaymentFormViewModel
 
 @Composable
-fun PaymentFormScreen(navController: NavHostController, viewModel: PaymentFormViewModel= viewModel()) {
+fun PaymentFormScreen(navController: NavHostController, onPaymentCompleted: () -> Unit, viewModel: PaymentFormViewModel= viewModel()) {
     val context = LocalContext.current
     val clientSecret by viewModel.clientSecret.collectAsState()
 
@@ -51,19 +52,20 @@ fun PaymentFormScreen(navController: NavHostController, viewModel: PaymentFormVi
             Text("${stringResource(R.string.error)} : ${(clientSecret as ApiResponse.Error<*>).message}")
         }
         is ApiResponse.Success -> {
-            PaymentForm(viewModel, context)
+            PaymentForm(viewModel, context, onPaymentCompleted)
         }
     }
 
 }
 
 @Composable
-fun PaymentForm(viewModel: PaymentFormViewModel, context: Context) {
+fun PaymentForm(viewModel: PaymentFormViewModel, context: Context, onPaymentCompleted: () -> Unit) {
     var cardNumber by remember { mutableStateOf("") }
     var expiryMonth by remember { mutableStateOf("") }
     var expiryYear by remember { mutableStateOf("") }
     var cvc by remember { mutableStateOf("") }
     var paymentStatus by remember { mutableStateOf<Int?>(null) }
+    var errorMsg by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -90,15 +92,19 @@ fun PaymentForm(viewModel: PaymentFormViewModel, context: Context) {
         PaymentButton {
             val month = expiryMonth.toIntOrNull() ?: 0
             val year = expiryYear.toIntOrNull() ?: 0
-            viewModel.processPayment(context, cardNumber, month, year, cvc) { status ->
+            viewModel.processPayment(context, cardNumber, month, year, cvc) { status, msg ->
                 paymentStatus = status
+                errorMsg = msg
+                if (paymentStatus == R.string.payment_success){
+                    onPaymentCompleted()
+                }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         if (paymentStatus != null) {
-            Text(text = stringResource(paymentStatus!!))
+            Text(text = stringResource(paymentStatus!!) + " $errorMsg")
         }
     }
 }

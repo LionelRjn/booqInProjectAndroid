@@ -12,5 +12,5 @@ data class CartDetails(
 data class CartBookDetails(
     val id: Long,
     val title: String,
-    val cover: String
+    val cover: String?
 )

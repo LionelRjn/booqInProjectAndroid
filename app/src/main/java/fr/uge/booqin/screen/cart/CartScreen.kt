@@ -32,7 +32,7 @@ import fr.uge.booqin.viewmodel.cart.CartViewModel
 import fr.uge.booqin.viewmodel.cart.PaymentFormViewModel
 
 @Composable
-fun CartScreen(navController: NavHostController, viewModel: CartViewModel = viewModel()) {
+fun CartScreen(navController: NavHostController, onProceedToPayment: () -> Unit, viewModel: CartViewModel = viewModel()) {
     val context = LocalContext.current
     val cartDetails by viewModel.cartDetails.collectAsState()
 
@@ -53,8 +53,7 @@ fun CartScreen(navController: NavHostController, viewModel: CartViewModel = view
         }
         is ApiResponse.Success -> {
             CartComponent((cartDetails as ApiResponse.Success<CartDetails>).data,
-                {viewModel.removeBookFromCart(context , it)},
-                {navController.navigate(Screen.Payment.route)})
+                {viewModel.removeBookFromCart(context , it)}, onProceedToPayment)
         }
     }
 

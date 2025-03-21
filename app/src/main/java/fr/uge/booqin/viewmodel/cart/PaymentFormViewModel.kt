@@ -39,7 +39,7 @@ class PaymentFormViewModel: ViewModel() {
                        expiryMonth: Int,
                        expiryYear: Int,
                        cvc: String,
-                       onStatusUpdate: (Int) -> Unit) {
+                       onStatusUpdate: (Int, String) -> Unit) {
         viewModelScope.launch {
             try {
                 val cardParams = PaymentMethodCreateParams.Card(
@@ -52,7 +52,7 @@ class PaymentFormViewModel: ViewModel() {
 
                 val clientSecretKey = getClientSecret()
                 if (clientSecretKey == null) {
-                    onStatusUpdate(R.string.payment_error)
+                    onStatusUpdate(R.string.payment_error, "")
                 } else {
                     val confirmParams = ConfirmPaymentIntentParams.createWithSourceParams(params,
                         clientSecret = clientSecretKey,
@@ -65,14 +65,14 @@ class PaymentFormViewModel: ViewModel() {
                     if (paymentResult.status != null &&
                             paymentResult.status == StripeIntent.Status.Succeeded &&
                             isBackendConfirmationSuccessful(backendConfirmation)) {
-                        onStatusUpdate(R.string.payment_success)
+                        onStatusUpdate(R.string.payment_success, "")
                     } else {
-                        onStatusUpdate(R.string.payment_failure)
+                        onStatusUpdate(R.string.payment_failure, "")
                     }
                 }
 
             } catch (e: Exception) {
-                onStatusUpdate(R.string.payment_error)
+                onStatusUpdate(R.string.payment_error, e.message.toString())
                 Log.e("Payment error", e.message.toString())
             }
         }

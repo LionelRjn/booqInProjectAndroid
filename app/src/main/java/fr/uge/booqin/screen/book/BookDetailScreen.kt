@@ -171,15 +171,3 @@ fun CategoryChips(categories: Set<CategoryDetails>) {
         }
     }
 }
-
-const val JPEG_BASE64_HEADER = "data:image/jpeg;base64,"
-
-@OptIn(ExperimentalEncodingApi::class)
-fun decodeBase64Image(base64String: String): Bitmap? {
-    return try {
-        val decodedBytes = Base64.Default.decode(base64String.replaceFirst(JPEG_BASE64_HEADER, ""))
-        BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
-    } catch (e: IllegalArgumentException) {
-        null
-    }
-}

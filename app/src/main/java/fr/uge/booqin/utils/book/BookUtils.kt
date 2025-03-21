@@ -1,5 +1,8 @@
 package fr.uge.booqin.utils.book
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -16,10 +19,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.uge.booqin.R
-import fr.uge.booqin.screen.book.decodeBase64Image
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
 fun BookImageComponent(cover: String?, size: Int) {
+    Log.d("cover image", cover.toString())
     val bitmap = remember(cover) { cover?.let { decodeBase64Image(it) } }
     bitmap?.let {
         Image(
@@ -32,7 +37,7 @@ fun BookImageComponent(cover: String?, size: Int) {
     } ?: run {
         Box(
             modifier = Modifier
-                .size(200.dp)
+                .size(size.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
@@ -43,5 +48,23 @@ fun BookImageComponent(cover: String?, size: Int) {
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
+    }
+}
+
+
+const val JPEG_BASE64_HEADER = "data:image/jpe?g;base64,"
+
+@OptIn(ExperimentalEncodingApi::class)
+fun decodeBase64Image(base64String: String): Bitmap? {
+
+    return try {
+        Log.d("64 string ", base64String)
+        val decodedBytes = Base64.Default.decode(base64String.replaceFirst(Regex(
+            JPEG_BASE64_HEADER), ""))
+        Log.d("decoded", decodedBytes.toString())
+        BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+    } catch (e: IllegalArgumentException) {
+        Log.e("decode err", e.message.toString())
+        null
     }
 }

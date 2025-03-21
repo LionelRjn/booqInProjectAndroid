@@ -261,7 +261,14 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
-        composable(Screen.ShoppingCart.route) { CartScreen(navController) }
+        composable(Screen.ShoppingCart.route) { CartScreen(navController,{
+            navController.navigate("payment")
+        })}
+        composable(Screen.Payment.route) { PaymentFormScreen(navController, {
+            navController.navigate("home") {
+                popUpTo("payment") { inclusive = true }
+            }
+        })}
         composable(Screen.Home.route) { ScreenContent("Accueil") }
         composable(Screen.Search.route) { ScreenContent("Recherche") }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
