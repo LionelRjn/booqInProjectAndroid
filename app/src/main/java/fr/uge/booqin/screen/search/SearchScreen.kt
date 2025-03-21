@@ -1,5 +1,6 @@
 package fr.uge.booqin.screen.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,9 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import fr.uge.booqin.R
@@ -30,6 +28,7 @@ import fr.uge.booqin.model.search.BookSearchResult
 import fr.uge.booqin.model.search.SearchCriteria
 import fr.uge.booqin.model.search.SearchResult
 import fr.uge.booqin.model.search.UserSearchResult
+import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.search.SearchViewModel
 
@@ -59,7 +58,10 @@ fun SearchScreen(navController: NavController, viewModel: SearchViewModel = view
                 Text("${stringResource(R.string.error)} : ${(searchResult as ApiResponse.Error<*>).message}")
             }
             is ApiResponse.Success -> {
-                SearchResults((searchResult as ApiResponse.Success<SearchResult>).data)
+                SearchResults((searchResult as ApiResponse.Success<SearchResult>).data,
+                    {navController.navigate("book_detail/${it}")},
+                    {navController.navigate("collection_detail/${it}")},
+                    {navController.navigate("user_detail/${it}")})
             }
         }
 
@@ -142,7 +144,7 @@ fun CriteriaChooserComponent(criteria: SearchCriteria, onCriteriaSelection: (Sea
 }
 
 @Composable
-fun SearchResults(searchResult: SearchResult) {
+fun SearchResults(searchResult: SearchResult, onBookClick: (Long) -> Unit, onCollectionClick: (Long) -> Unit, onUserClick: (Long) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp)
@@ -156,7 +158,7 @@ fun SearchResults(searchResult: SearchResult) {
                 )
             }
             items(searchResult.books) { book ->
-                BookResultItem(book)
+                BookResultItem(book, onBookClick)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
@@ -170,7 +172,7 @@ fun SearchResults(searchResult: SearchResult) {
                 )
             }
             items(searchResult.collections) { collection ->
-                CollectionResultItem(collection)
+                CollectionResultItem(collection, onCollectionClick)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
@@ -184,7 +186,7 @@ fun SearchResults(searchResult: SearchResult) {
                 )
             }
             items(searchResult.users) { user ->
-                UserResultItem(user)
+                UserResultItem(user, onUserClick)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
@@ -192,9 +194,10 @@ fun SearchResults(searchResult: SearchResult) {
 }
 
 @Composable
-fun BookResultItem(book: BookSearchResult) {
+fun BookResultItem(book: BookSearchResult, onBookClick: (Long) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .clickable { onBookClick(book.id) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         BookImageComponent(book.cover, 64)
@@ -211,9 +214,9 @@ fun BookResultItem(book: BookSearchResult) {
 }
 
 @Composable
-fun CollectionResultItem(collection: BookCollectionSearchResult) {
+fun CollectionResultItem(collection: BookCollectionSearchResult, onCollectionClick: (Long) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onCollectionClick(collection.id) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -232,9 +235,9 @@ fun CollectionResultItem(collection: BookCollectionSearchResult) {
 }
 
 @Composable
-fun UserResultItem(user: UserSearchResult) {
+fun UserResultItem(user: UserSearchResult, onUserClick: (Long) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onUserClick(user.id) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
