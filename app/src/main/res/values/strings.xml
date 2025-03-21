@@ -64,4 +64,7 @@
     <string name="cart_remove_book">❌ Remove</string>
     <string name="cart_payment_button">✅ Proceed to Checkout</string>
     <string name="searchbar_placeholder">Search...</string>
+    <string name="search_books">Books</string>
+    <string name="search_collections">Collections</string>
+    <string name="search_users">Users</string>
 </resources>

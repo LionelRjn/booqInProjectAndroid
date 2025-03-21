@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 
 class SearchViewModel: ViewModel() {
     private val repository: SearchRepository = SearchRepository()
-    private val _searchResult = MutableStateFlow<ApiResponse<SearchResult>>(ApiResponse.Loading)
+    private val _searchResult = MutableStateFlow<ApiResponse<SearchResult>>(ApiResponse.Success<SearchResult>(
+        SearchResult(listOf(), listOf(), listOf())
+    ))
     val searchResult: StateFlow<ApiResponse<SearchResult>> = _searchResult
 
     fun search(context: Context, criteria: SearchCriteria, query: String) {

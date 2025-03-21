@@ -47,6 +47,7 @@ import fr.uge.booqin.screen.book.ISBNScannerScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
+import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.user.LoginScreen
 import fr.uge.booqin.user.RegisterScreen
 import fr.uge.booqin.user.UserProfileScreen
@@ -270,7 +271,7 @@ fun NavigationHost(navController: NavHostController) {
             }
         })}
         composable(Screen.Home.route) { ScreenContent("Accueil") }
-        composable(Screen.Search.route) { ScreenContent("Recherche") }
+        composable(Screen.Search.route) { SearchScreen(navController) }
         composable(Screen.Notifications.route) { ScreenContent("Notifications") }
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }

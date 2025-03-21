@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import fr.uge.booqin.R
@@ -107,11 +109,20 @@ fun CriteriaChooserComponent(criteria: SearchCriteria, onCriteriaSelection: (Sea
             onClick = { isDropdownExpanded = true },
             modifier = Modifier.width(100.dp)
         ) {
-            Text(criteria.name)
-            Icon(
-                imageVector = Icons.Default.ArrowDropDown,
-                contentDescription = "Ouvrir le menu déroulant"
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = criteria.name,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = "Ouvrir le menu déroulant"
+                )
+            }
         }
         DropdownMenu(
             expanded = isDropdownExpanded,
@@ -121,7 +132,7 @@ fun CriteriaChooserComponent(criteria: SearchCriteria, onCriteriaSelection: (Sea
                 DropdownMenuItem(
                     text = { Text(category.name) },
                     onClick = {
-                        onCriteriaSelection(criteria)
+                        onCriteriaSelection(category)
                         isDropdownExpanded = false
                     }
                 )
@@ -139,7 +150,7 @@ fun SearchResults(searchResult: SearchResult) {
         if (searchResult.books.isNotEmpty()) {
             item {
                 Text(
-                    text = "Livres",
+                    text = stringResource(R.string.search_books),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -153,7 +164,7 @@ fun SearchResults(searchResult: SearchResult) {
         if (searchResult.collections.isNotEmpty()) {
             item {
                 Text(
-                    text = "Collections",
+                    text = stringResource(R.string.search_collections),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
                 )
@@ -167,7 +178,7 @@ fun SearchResults(searchResult: SearchResult) {
         if (searchResult.users.isNotEmpty()) {
             item {
                 Text(
-                    text = "Utilisateurs",
+                    text = stringResource(R.string.search_users),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
                 )
@@ -194,11 +205,6 @@ fun BookResultItem(book: BookSearchResult) {
             Text(
                 text = book.title,
                 style = MaterialTheme.typography.bodyLarge
-            )
-            Text(
-                text = "ISBN-10: ${book.isbn10}, ISBN-13: ${book.isbn13}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }
     }

@@ -62,4 +62,7 @@
     <string name="cart_remove_book">❌ Retirer</string>
     <string name="cart_payment_button">✅ Procéder au paiement</string>
     <string name="searchbar_placeholder">Rechercher...</string>
+    <string name="search_books">Livres</string>
+    <string name="search_collections">Collections</string>
+    <string name="search_users">Utilisateurs</string>
 </resources>
