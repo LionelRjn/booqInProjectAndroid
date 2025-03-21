@@ -65,4 +65,18 @@
     <string name="search_books">Livres</string>
     <string name="search_collections">Collections</string>
     <string name="search_users">Utilisateurs</string>
+    <string name="smartcollection_name">Nom de la collection</string>
+    <string name="smartcollection_title">Titre</string>
+    <string name="smartcollection_author_name">Auteur</string>
+    <string name="smartcollection_published_before">Publié avant</string>
+    <string name="smartcollection_published_after">Publié après</string>
+    <string name="smartcollection_publisher">Éditeur</string>
+    <string name="smartcollection_category">Catégorie</string>
+    <string name="smartcollection_submit">Créer une Collection Intelligente</string>
+    <string name="smartcollection_name_required">Veuillez donner un nom a la collection intelligente</string>
+    <string name="smartcollection_errors_atLeastOneCriterion">Au moins un champs doit etre rempli</string>
+    <string name="smartcollection_errors_datesInvalid">Combinaison de dates invalides</string>
+    <string name="smartcollection_creation_success">Collection Intelligente créée avec succès !</string>
+    <string name="smartcollection_creation_failure">Aucun livre ne correspond à votre recherche !</string>
+    <string name="smartcollection">Collection Intelligente</string>
 </resources>

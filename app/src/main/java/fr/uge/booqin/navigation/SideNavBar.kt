@@ -84,6 +84,14 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             scope = scope,
             currentRoute
         )
+
+        DrawerItem(
+            screen = Screen.SmartCollectionForm,
+            navController = navController,
+            drawerState = drawerState,
+            scope = scope,
+            currentRoute
+        )
     }
 
 }

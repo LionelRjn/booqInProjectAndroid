@@ -67,4 +67,18 @@
     <string name="search_books">Books</string>
     <string name="search_collections">Collections</string>
     <string name="search_users">Users</string>
+    <string name="smartcollection_name">Collection Name</string>
+    <string name="smartcollection_title">Title</string>
+    <string name="smartcollection_author_name">Author</string>
+    <string name="smartcollection_published_before">Published Before</string>
+    <string name="smartcollection_published_after">Published After</string>
+    <string name="smartcollection_publisher">Publisher</string>
+    <string name="smartcollection_category">Category</string>
+    <string name="smartcollection_submit">Create Smart Collection</string>
+    <string name="smartcollection_name_required">Collection name is required</string>
+    <string name="smartcollection_errors_atLeastOneCriterion">At least one field must be filled in</string>
+    <string name="smartcollection_errors_datesInvalid">Invalid combination of dates</string>
+    <string name="smartcollection_creation_success">Smart collection successfully created !</string>
+    <string name="smartcollection_creation_failure">No books corresponds to your search !</string>
+    <string name="smartcollection">Smart Collection</string>
 </resources>
