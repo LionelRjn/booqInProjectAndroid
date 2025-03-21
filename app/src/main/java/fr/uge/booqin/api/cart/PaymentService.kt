@@ -1,6 +1,6 @@
-package fr.uge.booqin.api.payment
+package fr.uge.booqin.api.cart
 
-import fr.uge.booqin.model.payment.PaymentResponse
+import fr.uge.booqin.model.cart.PaymentResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.POST

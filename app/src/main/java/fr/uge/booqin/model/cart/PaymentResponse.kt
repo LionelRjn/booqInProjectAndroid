@@ -1,4 +1,4 @@
-package fr.uge.booqin.model.payment
+package fr.uge.booqin.model.cart
 
 import kotlinx.serialization.Serializable
 
