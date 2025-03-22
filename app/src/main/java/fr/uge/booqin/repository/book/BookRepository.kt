@@ -144,7 +144,6 @@ class BookRepository {
                 author = author,
                 books = books
             )
-            Log.i("registerBooks", Json.encodeToString(body))
             val response = RetrofitClient.bookService.registerBooksByAuthor(body)
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
