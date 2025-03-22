@@ -95,4 +95,13 @@
     <string name="shipping_label_details_lender">📤 Expéditeur</string>
     <string name="shipping_label_details_recipient">📦 Destinataire</string>
     <string name="shipping_label_details_print">🖨 Imprimer</string>
+    <string name="borrowing_detail_active">Actif</string>
+    <string name="borrowing_detail_finished">Terminé</string>
+    <string name="borrowing_detail_title">Emprunt</string>
+    <string name="borrowing_detail_author">"par "</string>
+    <string name="borrowing_detail_lender">🔹 Prêteur</string>
+    <string name="borrowing_detail_borrower">🔹 Emprunteur</string>
+    <string name="borrowing_detail_loandetails">📅 Détails de l\'emprunt</string>
+    <string name="borrowing_detail_borrowedon">"Emprunté le : "</string>
+    <string name="borrowing_detail_duedate">"Fini le : "</string>
 </resources>

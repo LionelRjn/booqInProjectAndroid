@@ -91,4 +91,6 @@ dependencies {
     implementation(libs.dotenv.kotlin)
     // More Material Icons
     implementation(libs.androidx.material.icons.extended)
+    // Local Date Time deserialization (see : https://stackoverflow.com/questions/67305843/kotlinx-serialization-deserializing-dates)
+    implementation(libs.kotlinx.datetime)
 }

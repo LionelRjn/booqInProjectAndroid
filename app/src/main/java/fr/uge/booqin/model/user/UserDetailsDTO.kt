@@ -10,8 +10,7 @@ data class UserDetailsDTO(
     val lastname: String? = null,
     val email: String? = null,
     val password: String? = null,
-    val address: AddressDTO? = null,
-    val role: String? = null
+    val address: AddressDTO? = null
 ) {
     companion object {
         fun from(user: User): UserDetailsDTO {
@@ -21,8 +20,7 @@ data class UserDetailsDTO(
                 firstname = user.firstname,
                 lastname = user.lastname,
                 email = user.email,
-                address = AddressDTO.from(user.address),
-                role = null
+                address = AddressDTO.from(user.address)
             )
         }
     }
