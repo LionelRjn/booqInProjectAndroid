@@ -11,7 +11,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-
 class GoogleBooksAPI : BookAPIAdapter {
 
     private fun retrieveISBN(industryIdentifiers: List<IndustryIdentifier>?): Array<String?> {
@@ -84,21 +83,25 @@ class GoogleBooksAPI : BookAPIAdapter {
         private const val MAX_RESULTS = 10
 
         private val json = Json { ignoreUnknownKeys = true }
+
         private val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
+
         private val client = OkHttpClient.Builder()
             .callTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(loggingInterceptor)
             .build()
+
         private val retrofit = Retrofit.Builder()
             .baseUrl("https://www.googleapis.com/books/v1/")
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .client(client)
             .build()
+
         private val booksApi = retrofit.create(GoogleBooksApiService::class.java)
 
-        suspend fun fetchImageBytes(imageLinks: ImageLink?): ByteArray? {
+        private suspend fun fetchImageBytes(imageLinks: ImageLink?): ByteArray? {
             return imageLinks?.thumbnail?.let { booksApi.fetchBookCover(it) }?.body()?.bytes()
         }
     }

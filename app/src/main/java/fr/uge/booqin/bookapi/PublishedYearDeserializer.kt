@@ -7,12 +7,12 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-object PublishedYearDeserializer : KSerializer<Int> {
+internal object PublishedYearDeserializer : KSerializer<Int> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor(this::class.java.name, PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: Int) {
         // not needed
-        throw AssertionError()
+        TODO()
     }
 
     override fun deserialize(decoder: Decoder): Int {

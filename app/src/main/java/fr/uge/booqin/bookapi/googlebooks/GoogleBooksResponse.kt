@@ -5,13 +5,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ImageLink(val smallThumbnail: String? = null, val thumbnail: String? = null)
+internal data class ImageLink(val smallThumbnail: String? = null, val thumbnail: String? = null)
 
 @Serializable
-data class IndustryIdentifier(val type: String, val identifier: String)
+internal data class IndustryIdentifier(val type: String, val identifier: String)
 
 @Serializable
-data class VolumeInfo(
+internal data class VolumeInfo(
     val title: String,
     val authors: List<String>,
     val publisher: String = "Unknown",
@@ -28,7 +28,7 @@ data class VolumeInfo(
 )
 
 @Serializable
-data class Item(val volumeInfo: VolumeInfo)
+internal data class Item(val volumeInfo: VolumeInfo)
 
 @Serializable
-data class GoogleBooksResponse(val totalItems: Int, val items: List<Item>?)
+internal data class GoogleBooksResponse(val totalItems: Int, val items: List<Item>?)

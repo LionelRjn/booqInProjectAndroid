@@ -6,7 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 import retrofit2.http.Url
 
-interface GoogleBooksApiService {
+internal interface GoogleBooksApiService {
     @GET("volumes")
     suspend fun searchBooksByAuthor(
         @Query("q", encoded = true) query: String
