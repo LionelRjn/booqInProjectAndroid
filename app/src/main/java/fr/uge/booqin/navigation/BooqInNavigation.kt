@@ -1,6 +1,5 @@
 package fr.uge.booqin.navigation
 
-import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,11 +30,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -45,15 +42,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
-import fr.uge.booqin.bookapi.googlebooks.BookScanService
 import fr.uge.booqin.screen.ServiceSettingsScreen
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
 import fr.uge.booqin.screen.cart.CartScreen
-import fr.uge.booqin.screen.games.CodeEntryScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
+import fr.uge.booqin.screen.games.CodeEntryScreen
+import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
 import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.user.LoginScreen
@@ -89,6 +86,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Payment: Screen("payment", 0, {})
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
     data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {})
+    data object BorrowingDetail : Screen("borrowings/{id}", 0, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -230,6 +228,7 @@ fun NavigationHost(navController: NavHostController) {
             BookDetailScreen(navController, id)
         }
         composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
+
         composable(Screen.SmartCollectionForm.route) { SmartCollectionScreen(navController) }
 
         composable("service_settings") { ServiceSettingsScreen() }
@@ -239,6 +238,13 @@ fun NavigationHost(navController: NavHostController) {
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("id") ?: -1
             ShippingLabelScreen(navController, id)
+        }
+
+        composable(Screen.BorrowingDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: -1
+            BorrowingDetailScreen(navController, id)
         }
     }
 }
