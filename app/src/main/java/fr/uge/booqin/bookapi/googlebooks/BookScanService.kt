@@ -35,7 +35,7 @@ class BookScanService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        startForeground(NOTIF_ID, buildNotification("Scan en cours..."))
+        startForeground(NOTIF_ID, buildNotification(getString(R.string.service_notification_first_message)))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -49,10 +49,12 @@ class BookScanService : Service() {
                 authorList = loadAuthorsFromRaw()
             }
             while (isRunning) {
+                val prefs = getSharedPreferences("service", Context.MODE_PRIVATE)
+                prefs.edit().putLong(LAST_EXECUTION_TIME, System.currentTimeMillis()).apply()
+                delay(interval) // wait first in case the user spam the activate button
                 val selectedAuthors = authorList.shuffled().take(authorCount)
                 for (author in selectedAuthors) {
                     Log.i("searchByAuthor", "Author: $author")
-                    updateNotification("Recherche de livre pour $author")
                     var page = 1
                     var success = 0
                     while (success == 0) {
@@ -69,14 +71,14 @@ class BookScanService : Service() {
                         page++
                     }
                 }
-                //updateNotification()
-                delay(interval)
+                updateNotification("${getString(R.string.service_notification_update_content)} : $currentRegistered")
             }
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
+        saveRegisteredCount(currentRegistered)
         isRunning = false
         serviceScope.cancel()
         super.onDestroy()
@@ -142,6 +144,7 @@ class BookScanService : Service() {
     companion object {
         const val CHANNEL_ID = "book_scan_channel"
         const val NOTIF_ID = 42
+        const val LAST_EXECUTION_TIME = "last_execution_time"
     }
 }
 
@@ -181,9 +184,17 @@ fun Context.saveServicePrefs(servicePrefs: ServicePrefs) {
     }
 }
 
+fun Context.saveRegisteredCount(registered: Long) {
+    getSharedPreferences("service", Context.MODE_PRIVATE).edit().apply {
+        putLong("registered", registered)
+        apply()
+    }
+}
+
 fun Context.getServicePrefs(): ServicePrefs {
     val prefs = getSharedPreferences("service", Context.MODE_PRIVATE)
     val count = prefs.getInt("authorCount", 3)
-    val interval = prefs.getLong("intervalMillis", 3600000L)
-    return ServicePrefs(count, interval)
+    val interval = prefs.getLong("intervalMillis", 3600000L) // 1 hour by default
+    val registered = prefs.getLong("registered", 0L)
+    return ServicePrefs(count, interval, registered)
 }
