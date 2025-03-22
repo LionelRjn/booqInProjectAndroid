@@ -48,6 +48,7 @@ import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
+import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
 import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.user.LoginScreen
@@ -81,7 +82,8 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object HiddenGames : Screen("games", R.string.hidden_games, {})
     data object Payment: Screen("payment", 0, {})
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
-    data object ShippingLabelDetail : Screen("shipping_label", 0, {})
+    data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {})
+    data object BorrowingDetail : Screen("borrowings/{id}", 0, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -223,12 +225,21 @@ fun NavigationHost(navController: NavHostController) {
             BookDetailScreen(navController, id)
         }
         composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
+
         composable(Screen.SmartCollectionForm.route) { SmartCollectionScreen(navController) }
+
         composable(Screen.ShippingLabelDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("id") ?: -1
             ShippingLabelScreen(navController, id)
+        }
+
+        composable(Screen.BorrowingDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: -1
+            BorrowingDetailScreen(navController, id)
         }
     }
 }

@@ -84,4 +84,13 @@
     <string name="shipping_label_details_lender">📤 Sender</string>
     <string name="shipping_label_details_recipient">📦 Recipient</string>
     <string name="shipping_label_details_print">🖨 Print Shipping Label</string>
+    <string name="borrowing_detail_active">Active</string>
+    <string name="borrowing_detail_finished">Finished</string>
+    <string name="borrowing_detail_title">Borrowing</string>
+    <string name="borrowing_detail_author">by</string>
+    <string name="borrowing_detail_lender">🔹 Lender</string>
+    <string name="borrowing_detail_borrower">🔹 Borrower</string>
+    <string name="borrowing_detail_loandetails">📅 Loan Details</string>
+    <string name="borrowing_detail_borrowedon">Borrowed on :</string>
+    <string name="borrowing_detail_duedate">Due Date :</string>
 </resources>

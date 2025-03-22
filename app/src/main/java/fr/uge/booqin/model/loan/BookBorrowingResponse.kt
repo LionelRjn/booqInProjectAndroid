@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 data class BookBorrowingResponse(
     val id: Long,
     val title: String,
-    val isbn10: String,
-    val isbn13: String,
+    val isbn10: String?,
+    val isbn13: String?,
     val authorName: String,
     val cover: String?
 )
