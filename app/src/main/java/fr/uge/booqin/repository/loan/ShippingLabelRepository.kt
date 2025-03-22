@@ -5,25 +5,21 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
-import fr.uge.booqin.model.book.BookDetails
-import fr.uge.booqin.model.cart.CartDetails
-import fr.uge.booqin.model.cart.PaymentResponse
+import fr.uge.booqin.model.loan.ShippingLabelDetails
 import fr.uge.booqin.model.search.Search
 import fr.uge.booqin.model.search.SearchResult
 import retrofit2.HttpException
 import java.io.IOException
-import java.net.HttpURLConnection.HTTP_BAD_REQUEST
-import java.net.HttpURLConnection.HTTP_CONFLICT
 import java.net.HttpURLConnection.HTTP_OK
 
 class ShippingLabelRepository {
-    suspend fun search(context: Context, search: Search): ApiResponse<SearchResult> {
+    suspend fun getShippingLabel(context: Context, id: Long): ApiResponse<ShippingLabelDetails> {
         return try {
-            val response = RetrofitClient.searchService.search(search)
+            val response = RetrofitClient.shippingLabelService.getShippingLabel(id)
 
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
-                
+
                 else -> ApiResponseGenericError(
                     context.getString(R.string.unknown_error),
                     response.code()
