@@ -94,4 +94,7 @@
     <string name="service_notification_update_content">Total number of books registered</string>
     <string name="service_time_remaining">Next registration in: %1$s</string>
     <string name="service_notification_first_message">Registration in progress...</string>
+    <string name="shipping_label_details_lender">📤 Sender</string>
+    <string name="shipping_label_details_recipient">📦 Recipient</string>
+    <string name="shipping_label_details_print">🖨 Print Shipping Label</string>
 </resources>

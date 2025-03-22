@@ -92,4 +92,7 @@
     <string name="service_notification_update_content">Nombre total de livres enregistrés</string>
     <string name="service_time_remaining">Prochain enregistrement dans : %1$s</string>
     <string name="service_notification_first_message">Enregistrement en cours...</string>
+    <string name="shipping_label_details_lender">📤 Expéditeur</string>
+    <string name="shipping_label_details_recipient">📦 Destinataire</string>
+    <string name="shipping_label_details_print">🖨 Imprimer</string>
 </resources>
