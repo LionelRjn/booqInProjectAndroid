@@ -6,12 +6,18 @@ interface BookAPIAdapter {
 
     companion object {
 
-        fun retrieveCategories(categories: List<String>?): Set<String> {
-            return categories?.toSet() ?: setOf()
+        fun retrieveCategories(categories: List<String>): Set<String> {
+            if (categories.isEmpty()) {
+                return setOf("Unknown")
+            }
+            return categories.toSet()
         }
 
-        fun retrieveAuthor(authors: List<String?>?): String? {
-            return authors?.get(0)
+        fun retrieveAuthor(authors: List<String>): String {
+            if (authors.isEmpty()) {
+                return "Unknown"
+            }
+            return authors[0]
         }
     }
 }

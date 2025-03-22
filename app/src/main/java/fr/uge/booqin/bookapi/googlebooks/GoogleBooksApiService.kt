@@ -8,8 +8,12 @@ import retrofit2.http.Url
 
 internal interface GoogleBooksApiService {
     @GET("volumes")
-    suspend fun searchBooksByAuthor(
-        @Query("q", encoded = true) query: String
+    suspend fun searchBooks(
+        @Query("q") query: String,
+        @Query("langRestrict") lang: String,
+        @Query("printType") printType: String,
+        @Query("startIndex") startIndex: Int,
+        @Query("maxResults") maxResults: Int
     ): Response<GoogleBooksResponse>
 
     @GET

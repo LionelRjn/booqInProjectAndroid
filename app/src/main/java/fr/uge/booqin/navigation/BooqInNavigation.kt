@@ -1,5 +1,6 @@
 package fr.uge.booqin.navigation
 
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Home
@@ -29,9 +31,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -41,6 +45,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
+import fr.uge.booqin.bookapi.googlebooks.BookScanService
+import fr.uge.booqin.screen.ServiceSettingsScreen
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
@@ -74,6 +80,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
+    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.Outlined.Book, contentDescription = stringResource(R.string.side_bar_service_settings)) })
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
@@ -222,6 +229,8 @@ fun NavigationHost(navController: NavHostController) {
         }
         composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
         composable(Screen.SmartCollectionForm.route) { SmartCollectionScreen(navController) }
+
+        composable("service_settings") { ServiceSettingsScreen() }
     }
 }
 

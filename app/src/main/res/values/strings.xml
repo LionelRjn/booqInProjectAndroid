@@ -81,4 +81,14 @@
     <string name="smartcollection_creation_success">Smart collection successfully created !</string>
     <string name="smartcollection_creation_failure">No books corresponds to your search !</string>
     <string name="smartcollection">Smart Collection</string>
+    <string name="side_bar_service_settings">Service settings</string>
+    <string name="service_google_books">Google Books service</string>
+    <string name="service_author_count_slider">Number of authors to be processed</string>
+    <string name="service_interval_slider">Interval between executions</string>
+    <string name="service_parameters_change">⚠️ Restart the service to apply the changes</string>
+    <string name="service_card_infos">The server automatically registers books once a day. If you wish to contribute to this automatic enrichment, you can activate this service. It will query the Google Books API with authors randomly selected from a local file, and send the results to the server.</string>
+    <string name="service_card_about">About the service</string>
+    <string name="service_channel_name">Book scanning service</string>
+    <string name="service_channel_description">Channel used for Google Books scanning service</string>
+    <string name="service_notification_title">Google Books search</string>
 </resources>

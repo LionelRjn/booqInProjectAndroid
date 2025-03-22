@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -52,7 +53,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
         )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
-        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode , Screen.Search/*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
+        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,
@@ -69,7 +70,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             navController = navController,
             drawerState = drawerState,
             scope = scope,
-            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner),
+            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner, Screen.ServiceSettings),
             isExpanded = isSettingsExpanded,
             currentRoute,
             onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }

@@ -13,7 +13,7 @@ internal data class IndustryIdentifier(val type: String, val identifier: String)
 @Serializable
 internal data class VolumeInfo(
     val title: String,
-    val authors: List<String>,
+    val authors: List<String> = listOf(),
     val publisher: String = "Unknown",
     @SerialName("publishedDate")
     @Serializable(with = PublishedYearDeserializer::class)
@@ -31,4 +31,4 @@ internal data class VolumeInfo(
 internal data class Item(val volumeInfo: VolumeInfo)
 
 @Serializable
-internal data class GoogleBooksResponse(val totalItems: Int, val items: List<Item>?)
+internal data class GoogleBooksResponse(val totalItems: Int, val items: List<Item>? = listOf())

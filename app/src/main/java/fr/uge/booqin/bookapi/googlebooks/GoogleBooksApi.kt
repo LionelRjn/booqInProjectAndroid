@@ -1,5 +1,6 @@
 package fr.uge.booqin.bookapi.googlebooks
 
+import android.util.Log
 import fr.uge.booqin.bookapi.ApiSearchResult
 import fr.uge.booqin.bookapi.BookAPIAdapter
 import fr.uge.booqin.model.book.BookInfos
@@ -27,12 +28,12 @@ class GoogleBooksAPI : BookAPIAdapter {
         return isbn
     }
 
-    private suspend fun retrieveBookInfos(volumeInfo: VolumeInfo): BookInfos {
+    private suspend fun retrieveBookInfos(author: String, volumeInfo: VolumeInfo): BookInfos {
         val title = volumeInfo.title
-        val author = BookAPIAdapter.retrieveAuthor(volumeInfo.authors)
-        val publisher = volumeInfo.publisher ?: "Unknown"
+        //val author = BookAPIAdapter.retrieveAuthor(volumeInfo.authors)
+        val publisher = volumeInfo.publisher
         val publishedYear = volumeInfo.publishedYear
-        val pagesCount = volumeInfo.pageCount ?: 0
+        val pagesCount = volumeInfo.pageCount
         val isbn = retrieveISBN(volumeInfo.industryIdentifiers)
         val isbn10 = isbn[0]
         val isbn13 = isbn[1]
@@ -41,7 +42,7 @@ class GoogleBooksAPI : BookAPIAdapter {
         val categories = BookAPIAdapter.retrieveCategories(volumeInfo.categories)
         return BookInfos(
             title,
-            author!!,
+            author,
             publisher,
             publishedYear,
             pagesCount,
@@ -53,13 +54,13 @@ class GoogleBooksAPI : BookAPIAdapter {
         )
     }
 
-    private suspend fun convertToSearchResult(queryInfo: GoogleBooksResponse): ApiSearchResult {
+    private suspend fun convertToSearchResult(author: String, queryInfo: GoogleBooksResponse): ApiSearchResult {
         if (queryInfo.totalItems == 0 || queryInfo.items == null) {
             return ApiSearchResult.EMPTY_SEARCH_RESULT
         }
         val infosList = ArrayList<BookInfos>(MAX_RESULTS)
         for ((volumeInfo) in queryInfo.items) {
-            val bookInfos = retrieveBookInfos(volumeInfo)
+            val bookInfos = retrieveBookInfos(author, volumeInfo)
             println(bookInfos)
             infosList.add(bookInfos)
         }
@@ -67,16 +68,15 @@ class GoogleBooksAPI : BookAPIAdapter {
     }
 
     override suspend fun searchByAuthor(author: String, page: Int): ApiSearchResult {
-        val response = booksApi.searchBooksByAuthor("inauthor:${author}&langRestrict=en&printType=books&startIndex=${(page - 1) * MAX_RESULTS}&maxResults=$MAX_RESULTS")
-//        if (response.isSuccessful) {
-//            val books = response.body()?.items
-//            books?.forEach {
-//                println("Titre: ${it.volumeInfo.title}, Auteur(s): ${it.volumeInfo.authors}")
-//            }
-//        } else {
-//            println("Erreur de réponse: ${response.code()}")
-//        }
-        return response.body()?.let { convertToSearchResult(it) } ?: ApiSearchResult.EMPTY_SEARCH_RESULT
+        val response = booksApi.searchBooks(
+            query = "inauthor:$author",
+            lang = "en",
+            printType = "books",
+            startIndex = (page - 1) * MAX_RESULTS,
+            maxResults = MAX_RESULTS
+        )
+        Log.i("searchByAuthor", "response: ${response.code()} for $author page $page")
+        return response.body()?.let { convertToSearchResult(author, it) } ?: ApiSearchResult.EMPTY_SEARCH_RESULT
     }
 
     companion object {
@@ -90,7 +90,7 @@ class GoogleBooksAPI : BookAPIAdapter {
 
         private val client = OkHttpClient.Builder()
             .callTimeout(30, TimeUnit.SECONDS)
-            .addInterceptor(loggingInterceptor)
+            //.addInterceptor(loggingInterceptor)
             .build()
 
         private val retrofit = Retrofit.Builder()
@@ -99,7 +99,7 @@ class GoogleBooksAPI : BookAPIAdapter {
             .client(client)
             .build()
 
-        private val booksApi = retrofit.create(GoogleBooksApiService::class.java)
+        private val booksApi by lazy { retrofit.create(GoogleBooksApiService::class.java) }
 
         private suspend fun fetchImageBytes(imageLinks: ImageLink?): ByteArray? {
             return imageLinks?.thumbnail?.let { booksApi.fetchBookCover(it) }?.body()?.bytes()

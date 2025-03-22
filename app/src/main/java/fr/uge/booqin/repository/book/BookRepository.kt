@@ -10,6 +10,8 @@ import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.RegisterFormErrorResponse
+import fr.uge.booqin.model.book.RegisteredByAuthorBody
+import fr.uge.booqin.model.book.RegisteredByAuthorResponse
 import fr.uge.booqin.model.book.SimilarBook
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -120,6 +122,32 @@ class BookRepository {
                     )
                 }
 
+                else -> ApiResponseGenericError(
+                    context.getString(R.string.unknown_error),
+                    response.code()
+                )
+            }
+        } catch (e: IOException) {
+            ApiResponseGenericError(context.getString(R.string.connection_error))
+        } catch (e: HttpException) {
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
+        }
+    }
+
+    suspend fun registerBooksByAuthor(
+        context: Context,
+        author: String,
+        books: List<BookInfos>
+    ): ApiResponse<RegisteredByAuthorResponse> {
+        return try {
+            val body = RegisteredByAuthorBody(
+                author = author,
+                books = books
+            )
+            Log.i("registerBooks", Json.encodeToString(body))
+            val response = RetrofitClient.bookService.registerBooksByAuthor(body)
+            when (response.code()) {
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
                 else -> ApiResponseGenericError(
                     context.getString(R.string.unknown_error),
                     response.code()

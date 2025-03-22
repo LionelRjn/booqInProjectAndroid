@@ -2,9 +2,12 @@ package fr.uge.booqin.api.book;
 
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.book.RegisteredByAuthorBody
+import fr.uge.booqin.model.book.RegisteredByAuthorResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -24,4 +27,7 @@ interface BookService {
 
     @GET("books/{id}")
     suspend fun fetchBookById(@Path("id") id: Long): Response<BookResponse>
+
+    @POST("books/register-books-by-author")
+    suspend fun registerBooksByAuthor(@Body books: RegisteredByAuthorBody) : Response<RegisteredByAuthorResponse>
 }
