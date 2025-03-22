@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.loan.ShippingLabelDetails
@@ -24,7 +24,7 @@ import fr.uge.booqin.viewmodel.loan.ShippingLabelViewModel
 
 
 @Composable
-fun ShippingLabelScreen(navController: NavController, id: Long, viewModel: ShippingLabelViewModel = viewModel()) {
+fun ShippingLabelScreen(navController: NavHostController, id: Long, viewModel: ShippingLabelViewModel = viewModel()) {
     val context = LocalContext.current
     val shippingLabelDetails by viewModel.shippingLabelDetails.collectAsState()
 
@@ -43,7 +43,7 @@ fun ShippingLabelScreen(navController: NavController, id: Long, viewModel: Shipp
 
         is ApiResponse.Success -> {
             val details = (shippingLabelDetails as ApiResponse.Success<ShippingLabelDetails>).data
-            ShippingLabelDetails(details) {}
+            ShippingLabelDetails(details) {viewModel.generateAndDownloadPdf(context)}
         }
 
         is ApiResponse.Error<*> -> {
