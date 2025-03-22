@@ -81,4 +81,7 @@
     <string name="smartcollection_creation_success">Smart collection successfully created !</string>
     <string name="smartcollection_creation_failure">No books corresponds to your search !</string>
     <string name="smartcollection">Smart Collection</string>
+    <string name="shipping_label_details_lender">📤 Sender</string>
+    <string name="shipping_label_details_recipient">📦 Recipient</string>
+    <string name="shipping_label_details_print">🖨 Print Shipping Label</string>
 </resources>

@@ -79,4 +79,7 @@
     <string name="smartcollection_creation_success">Collection Intelligente créée avec succès !</string>
     <string name="smartcollection_creation_failure">Aucun livre ne correspond à votre recherche !</string>
     <string name="smartcollection">Collection Intelligente</string>
+    <string name="shipping_label_details_lender">📤 Expéditeur</string>
+    <string name="shipping_label_details_recipient">📦 Destinataire</string>
+    <string name="shipping_label_details_print">🖨 Imprimer</string>
 </resources>
