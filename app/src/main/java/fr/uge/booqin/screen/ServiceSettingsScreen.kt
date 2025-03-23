@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +37,6 @@ import fr.uge.booqin.bookapi.googlebooks.getServicePrefs
 import fr.uge.booqin.bookapi.googlebooks.isBookScanServiceActive
 import fr.uge.booqin.bookapi.googlebooks.toggleBookScanService
 import kotlinx.coroutines.delay
-import java.time.Duration
 import java.util.Locale
 
 @Composable
@@ -54,7 +55,8 @@ fun ServiceSettingsScreen(context: Context = LocalContext.current) {
 
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         Card(
