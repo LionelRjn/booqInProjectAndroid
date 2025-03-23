@@ -1,4 +1,4 @@
-package fr.uge.booqin.screen
+package fr.uge.booqin.screen.service
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement

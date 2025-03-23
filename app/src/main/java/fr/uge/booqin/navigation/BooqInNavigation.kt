@@ -42,7 +42,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
-import fr.uge.booqin.screen.ServiceSettingsScreen
+import fr.uge.booqin.screen.service.ServiceSettingsScreen
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
@@ -172,8 +172,6 @@ fun NavigationHost(navController: NavHostController) {
         /*Screen.allScreens.forEach { screen ->
             composable(screen.route) { ScreenContent(stringResource(screen.labelResId)) }
         }*/
-        composable(Screen.Home.route) { ScreenContent("Écran Accueil") }
-        composable(Screen.Search.route) { ScreenContent("Écran Shorts") }
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.Login.route) { LoginScreen(
             onNavigateToRegister = {
@@ -247,11 +245,6 @@ fun NavigationHost(navController: NavHostController) {
             BorrowingDetailScreen(navController, id)
         }
     }
-}
-
-@Composable
-fun BookPageTest(navController: NavHostController) {
-    navController.navigate("book_detail/252")
 }
 
 @Composable
