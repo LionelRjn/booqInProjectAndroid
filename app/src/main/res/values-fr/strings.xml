@@ -11,6 +11,7 @@
     <string name="side_bar_add_book">Ajouter un livre</string>
     <string name="side_bar_book_register_form">Formulaire</string>
     <string name="side_bar_book_register_scanner">Scanneur ISBN</string>
+    <string name="side_bar_subscriptions">Suivis</string>
     <string name="bottom_bar_notifications">Notifications</string>
     <string name="book_detail_cover">Couverture du livre</string>
     <string name="book_detail_cover_no_image">Pas d\'image</string>

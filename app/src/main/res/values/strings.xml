@@ -11,6 +11,7 @@
     <string name="side_bar_add_book">Add a book</string>
     <string name="side_bar_book_register_form">Form</string>
     <string name="side_bar_book_register_scanner">ISBN Scanner</string>
+    <string name="side_bar_subscriptions">Subscriptions</string>
     <string name="bottom_bar_notifications">Notifications</string>
     <string name="book_detail_cover">Book cover</string>
     <string name="book_detail_cover_no_image">No image</string>

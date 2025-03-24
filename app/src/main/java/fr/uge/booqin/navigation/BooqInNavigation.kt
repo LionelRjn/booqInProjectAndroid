@@ -1,5 +1,6 @@
 package fr.uge.booqin.navigation
 
+import SubscribeRepository
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,13 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,17 +44,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
-import fr.uge.booqin.screen.service.ServiceSettingsScreen
+
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
+import fr.uge.booqin.screen.follow.SubscriptionsScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
 import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
 import fr.uge.booqin.screen.search.SearchScreen
+import fr.uge.booqin.screen.service.ServiceSettingsScreen
 import fr.uge.booqin.user.LoginScreen
 import fr.uge.booqin.user.RegisterScreen
 import fr.uge.booqin.user.UserProfileScreen
@@ -78,7 +82,8 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
-    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.Outlined.Book, contentDescription = stringResource(R.string.side_bar_service_settings)) })
+    data object Subscriptions : Screen("scanner", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
+    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.Outlined.Settings/*Book*/, contentDescription = stringResource(R.string.side_bar_service_settings)) })
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
@@ -178,28 +183,28 @@ fun NavigationHost(navController: NavHostController) {
                 navController.navigate("register")
             },
             onLoginSuccess = {
-                navController.navigate("profile") {
-                    popUpTo("login") { inclusive = true }
+                navController.navigate(Screen.Home.route) {
+                    popUpTo(Screen.Login.route) { inclusive = true }
                 }
             }
         ) }
         composable(Screen.Register.route) { RegisterScreen(
             onNavigateToLogin = {
-                navController.navigate("login") {
-                    popUpTo("register") { inclusive = true }
+                navController.navigate(Screen.Login.route) {
+                    popUpTo(Screen.Register.route) { inclusive = true }
                 }
             },
             onRegistrationSuccess = {
-                navController.navigate("validation") {
-                    popUpTo("register") { inclusive = true }
+                navController.navigate(Screen.ValidationCode.route) {
+                    popUpTo(Screen.Register.route) { inclusive = true }
                 }
             }
         ) }
 
         composable(Screen.ValidationCode.route) { ValidationCodeScreen(
             onValidationSuccess = {
-                navController.navigate("login") {
-                    popUpTo("validation") { inclusive = true }
+                navController.navigate(Screen.Login.route) {
+                    popUpTo(Screen.ValidationCode.route) { inclusive = true }
                 }
             }
         ) }
@@ -228,17 +233,51 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
 
         composable(Screen.SmartCollectionForm.route) { SmartCollectionScreen(navController) }
+        composable(Screen.Subscriptions.route) { val repository = SubscribeRepository()
+            SubscriptionsScreen(navController, repository) }
+    }
+}
+/*
+@Composable
+fun BookPageTest(navController: NavHostController) {
+    navController.navigate("book_detail/252") {
 
         composable("service_settings") { ServiceSettingsScreen() }
 
-        composable(Screen.ShippingLabelDetail.route,
+        composable(
+            Screen.ShippingLabelDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("id") ?: -1
             ShippingLabelScreen(navController, id)
         }
 
-        composable(Screen.BorrowingDetail.route,
+        composable(
+            Screen.BorrowingDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: -1
+            BorrowingDetailScreen(navController, id)
+        }
+    }
+}
+*/
+@Composable
+fun BookPageTest(navController: NavHostController) {
+    NavHost(navController, startDestination = "book_detail/252") {
+
+        composable("service_settings") { ServiceSettingsScreen() }
+
+        composable(
+            Screen.ShippingLabelDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: -1
+            ShippingLabelScreen(navController, id)
+        }
+
+        composable(
+            Screen.BorrowingDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("id") ?: -1

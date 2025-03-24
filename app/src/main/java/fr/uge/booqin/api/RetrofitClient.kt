@@ -6,6 +6,7 @@ import fr.uge.booqin.api.cart.PaymentService
 import fr.uge.booqin.api.collection.SmartCollectionService
 import fr.uge.booqin.api.loan.BorrowingService
 import fr.uge.booqin.api.loan.ShippingLabelService
+import fr.uge.booqin.api.follow.SubscribeService
 import fr.uge.booqin.api.search.SearchService
 import fr.uge.booqin.api.user.PersistentCookieJar
 import fr.uge.booqin.api.user.UserApiService
@@ -44,6 +45,8 @@ object RetrofitClient {
     val cartService : CartService by lazy { retrofit.create(CartService::class.java)}
     val searchService : SearchService by lazy { retrofit.create(SearchService::class.java)}
     val smartCollectionService : SmartCollectionService by lazy { retrofit.create(SmartCollectionService::class.java)}
+    val subscribeService: SubscribeService by lazy { retrofit.create(SubscribeService::class.java) }
+
     val shippingLabelService : ShippingLabelService by lazy { retrofit.create(ShippingLabelService::class.java)}
     val borrowingService : BorrowingService by lazy { retrofit.create(BorrowingService::class.java)}
 }

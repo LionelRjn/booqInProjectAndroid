@@ -52,6 +52,7 @@ fun RegisterScreen(
         when (registrationState) {
             is ApiResponse.Success -> {
                 onRegistrationSuccess()
+                viewModel.resetState()
             }
             is ApiResponse.Error<*> -> {
                 errorMessage = (registrationState as ApiResponse.Error<*>).message

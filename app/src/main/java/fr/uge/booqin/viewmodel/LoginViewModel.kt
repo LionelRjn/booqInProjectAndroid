@@ -12,8 +12,8 @@ import kotlinx.coroutines.launch
 class LoginViewModel : ViewModel() {
     private val authRepository = AuthRepository()
 
-    private val _loginState = MutableStateFlow<ApiResponse<LoginResponseDTO>>(ApiResponse.Loading)
-    val loginState: StateFlow<ApiResponse<LoginResponseDTO>> = _loginState
+    private val _loginState = MutableStateFlow<ApiResponse<LoginResponseDTO>?>(null)
+    val loginState: StateFlow<ApiResponse<LoginResponseDTO>?> = _loginState
 
     fun login(username: String, password: String) {
         viewModelScope.launch {

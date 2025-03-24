@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 class RegisterViewModel : ViewModel() {
     private val authRepository = AuthRepository()
 
-    private val _registrationState = MutableStateFlow<ApiResponse<UserDetailsDTO>>(ApiResponse.Loading)
-    val registrationState: StateFlow<ApiResponse<UserDetailsDTO>> = _registrationState
+    private val _registrationState = MutableStateFlow<ApiResponse<UserDetailsDTO>?>(null)
+    val registrationState: StateFlow<ApiResponse<UserDetailsDTO>?> = _registrationState
 
     fun register(
         username: String,
@@ -54,6 +54,6 @@ class RegisterViewModel : ViewModel() {
     }
 
     fun resetState() {
-        _registrationState.value = ApiResponse.Loading
+        _registrationState.value = null
     }
 }

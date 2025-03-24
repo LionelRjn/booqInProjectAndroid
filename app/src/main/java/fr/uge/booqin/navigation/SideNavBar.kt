@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
+import fr.uge.booqin.navigation.Screen.HiddenGames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -51,8 +52,8 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             style = MaterialTheme.typography.titleLarge
         )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
-
-        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode).forEach { screen ->
+//HHHHHHHHHHHHHHHHHHHHHHHHHEEEEEEEEEEEEEEEERRRRRRRRRRRRRRRREEEEEEEEE
+        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode , Screen.Search, Screen.Subscriptions/*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,
@@ -69,7 +70,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             navController = navController,
             drawerState = drawerState,
             scope = scope,
-            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner, Screen.ServiceSettings),
+            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner),
             isExpanded = isSettingsExpanded,
             currentRoute,
             onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }
