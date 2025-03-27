@@ -9,6 +9,7 @@ import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.book.LoanRequest
 import fr.uge.booqin.model.book.RegisterFormErrorResponse
 import fr.uge.booqin.model.book.RegisteredByAuthorBody
 import fr.uge.booqin.model.book.RegisteredByAuthorResponse
@@ -23,6 +24,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection.HTTP_BAD_REQUEST
 import java.net.HttpURLConnection.HTTP_CONFLICT
+import java.net.HttpURLConnection.HTTP_CREATED
 import java.net.HttpURLConnection.HTTP_ENTITY_TOO_LARGE
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.HttpURLConnection.HTTP_OK
@@ -157,7 +159,7 @@ class BookRepository {
             )
             val response = RetrofitClient.bookService.registerBooksByAuthor(body)
             when (response.code()) {
-                HTTP_OK -> ApiResponse.Success(response.body()!!)
+                HTTP_CREATED -> ApiResponse.Success(response.body()!!)
                 HTTP_UNAUTHORIZED -> ApiResponseGenericError(
                     context.getString(R.string.unauthorized_http_error),
                     response.code()
@@ -173,4 +175,20 @@ class BookRepository {
             ApiResponseGenericError(context.getString(R.string.server_error), e.code())
         }
     }
+
+    suspend fun lendBook(context: Context, bookId: Long, quantity: Int): ApiResponse<Unit> {
+        return try {
+            val response = RetrofitClient.bookService.lendBook(bookId, LoanRequest(quantity))
+            when (response.code()) {
+                HTTP_CREATED -> ApiResponse.Success(Unit)
+                HTTP_BAD_REQUEST -> ApiResponseGenericError(response.message(), response.code())
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error))
+            }
+        } catch (e: IOException) {
+            ApiResponseGenericError(context.getString(R.string.connection_error))
+        } catch (e: HttpException) {
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
+        }
+    }
+
 }

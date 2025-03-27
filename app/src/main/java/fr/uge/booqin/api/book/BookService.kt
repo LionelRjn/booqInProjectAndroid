@@ -2,6 +2,7 @@ package fr.uge.booqin.api.book;
 
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.book.LoanRequest
 import fr.uge.booqin.model.book.RegisteredByAuthorBody
 import fr.uge.booqin.model.book.RegisteredByAuthorResponse
 import okhttp3.MultipartBody
@@ -30,4 +31,10 @@ interface BookService {
 
     @POST("register-books-by-author")
     suspend fun registerBooksByAuthor(@Body books: RegisteredByAuthorBody) : Response<RegisteredByAuthorResponse>
+
+    @POST("books/lend/{id}")
+    suspend fun lendBook(
+        @Path("id") bookId: Long,
+        @Body loanRequest: LoanRequest
+    ): Response<Unit>
 }
