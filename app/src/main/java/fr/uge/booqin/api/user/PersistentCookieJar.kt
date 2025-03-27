@@ -3,6 +3,7 @@ package fr.uge.booqin.api.user
 import android.content.Context
 import android.util.Log
 import fr.uge.booqin.model.user.SerializableCookie
+import fr.uge.booqin.model.user.hasExpired
 import fr.uge.booqin.model.user.toCookie
 import fr.uge.booqin.model.user.toSerializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -59,5 +60,13 @@ class PersistentCookieJar(context: Context) : CookieJar {
     fun clear() {
         cookiesMap.clear()
         prefs.edit().clear().apply()
+    }
+
+    fun isAuthenticated(): Boolean {
+        return cookiesMap.any { (_, cookies) ->
+            cookies.any { cookie ->
+                cookie.name == "JWT" && !cookie.hasExpired()
+            }
+        }
     }
 }

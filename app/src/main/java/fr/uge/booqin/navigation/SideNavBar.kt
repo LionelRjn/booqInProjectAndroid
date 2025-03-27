@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.navigation.Screen.HiddenGames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -71,7 +72,12 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             navController = navController,
             drawerState = drawerState,
             scope = scope,
-            subItems = listOf(Screen.Login, Screen.Logout, Screen.Register, Screen.ValidationCode, Screen.Subscriptions),
+            subItems = listOf(
+                if (RetrofitClient.isAuthenticated()) Screen.Logout else Screen.Login,
+                Screen.Register,
+                Screen.ValidationCode,
+                Screen.Subscriptions
+            ),
             isExpanded = isAccountSettingsExpanded,
             currentRoute,
             onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }

@@ -61,6 +61,10 @@ object RetrofitClient {
         }
     }
 
+    fun isAuthenticated(): Boolean {
+        return this::cookieJar.isInitialized && cookieJar.isAuthenticated()
+    }
+
     // Access API services
     val bookService: BookService by lazy { retrofit.create(BookService::class.java) }
     val userApiService: UserApiService by lazy { retrofit.create(UserApiService::class.java) }

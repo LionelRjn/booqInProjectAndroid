@@ -35,3 +35,7 @@ fun SerializableCookie.toCookie(): Cookie = Cookie.Builder()
         if (httpOnly) httpOnly()
     }
     .build()
+
+fun Cookie.hasExpired(): Boolean {
+    return expiresAt < System.currentTimeMillis()
+}
