@@ -1,5 +1,6 @@
 package fr.uge.booqin.api
 
+import android.content.Context
 import fr.uge.booqin.api.book.BookService
 import fr.uge.booqin.api.cart.CartService
 import fr.uge.booqin.api.cart.PaymentService
@@ -22,8 +23,9 @@ import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 object RetrofitClient {
     private val json = Json { ignoreUnknownKeys = true }
 
-    // Utiliser le CookieJar personnalisé
-    private val cookieJar = PersistentCookieJar()
+    private lateinit var cookieJar: PersistentCookieJar
+    private lateinit var client: OkHttpClient
+    private lateinit var retrofit: Retrofit
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
@@ -37,17 +39,27 @@ object RetrofitClient {
         response
     }
 
-    private val client = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
-        .addInterceptor(authInterceptor)
-        .cookieJar(cookieJar) // Ajouter le CookieJar
-        .build()
+    fun init(context: Context) {
+        cookieJar = PersistentCookieJar(context)
 
-    private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl("http://localhost:8080/api/v1/")
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .client(client)
-        .build()
+        client = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .addInterceptor(authInterceptor)
+            .cookieJar(cookieJar)
+            .build()
+
+        retrofit = Retrofit.Builder()
+            .baseUrl("http://localhost:8080/api/v1/")
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .client(client)
+            .build()
+    }
+
+    fun clearCookies() {
+        if (this::cookieJar.isInitialized) {
+            cookieJar.clear()
+        }
+    }
 
     // Access API services
     val bookService: BookService by lazy { retrofit.create(BookService::class.java) }

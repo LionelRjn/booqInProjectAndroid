@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Favorite
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,7 +49,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
 import fr.uge.booqin.api.GlobalAuthState
-
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
@@ -83,7 +83,8 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
 
     // side bar
     data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
-    data object Login : Screen("login", R.string.side_bar_login, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_login)) })
+    data object Login : Screen("login", R.string.side_bar_login, { Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = stringResource(R.string.side_bar_login)) })
+    data object Logout : Screen("logout", R.string.side_bar_logout, { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.side_bar_logout)) })
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
@@ -119,7 +120,7 @@ fun App() {
     val unauthorized by GlobalAuthState.unauthorizedEvent.collectAsState()
 
     LaunchedEffect(unauthorized) {
-        if (unauthorized) {
+        if (unauthorized && currentRoute?.destination?.route != Screen.Login.route) {
             GlobalAuthState.reset()
             navController.navigate(Screen.Login.route) {
                 popUpTo(Screen.Login.route) { inclusive = true }
@@ -203,6 +204,16 @@ fun NavigationHost(navController: NavHostController) {
                 }
             }
         ) }
+
+        composable(Screen.Logout.route) {
+            RetrofitClient.clearCookies()
+            LaunchedEffect(Unit) {
+                navController.navigate(Screen.Home.route) {
+                    popUpTo(Screen.Logout.route) { inclusive = true }
+                }
+            }
+        }
+
         composable(Screen.Register.route) { RegisterScreen(
             onNavigateToLogin = {
                 navController.navigate(Screen.Login.route) {

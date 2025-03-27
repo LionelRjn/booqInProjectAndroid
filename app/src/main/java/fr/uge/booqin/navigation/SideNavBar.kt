@@ -35,7 +35,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState) {
     val scope = rememberCoroutineScope()
-    var isSettingsExpanded by remember { mutableStateOf(false) }
+    var isBookSettingsExpanded by remember { mutableStateOf(false) }
+    var isAccountSettingsExpanded by remember { mutableStateOf(false) }
 
     // se souvenir du chemin courant pour ne pas réactiver la caméra (sinon elle se fige)
     val currentRoute = currentRoute(navController)
@@ -53,7 +54,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
         )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
 
-        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode, Screen.Search, Screen.Subscriptions).forEach { screen ->
+        listOf(Screen.Home, Screen.Search).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,
@@ -66,14 +67,27 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
         ExpandableDrawerItem(
+            title = stringResource(R.string.side_bar_account),
+            navController = navController,
+            drawerState = drawerState,
+            scope = scope,
+            subItems = listOf(Screen.Login, Screen.Logout, Screen.Register, Screen.ValidationCode, Screen.Subscriptions),
+            isExpanded = isAccountSettingsExpanded,
+            currentRoute,
+            onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
+        )
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        ExpandableDrawerItem(
             title = stringResource(R.string.side_bar_add_book),
             navController = navController,
             drawerState = drawerState,
             scope = scope,
             subItems = listOf(Screen.BookRegisterForm, Screen.Scanner, Screen.ServiceSettings),
-            isExpanded = isSettingsExpanded,
+            isExpanded = isBookSettingsExpanded,
             currentRoute,
-            onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }
+            onToggleExpand = { isBookSettingsExpanded = !isBookSettingsExpanded }
         )
 
         Spacer(Modifier.height(12.dp))

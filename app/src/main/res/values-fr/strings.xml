@@ -108,4 +108,16 @@
     <string name="book_detail_added_to_cart">Livre ajouté au panier</string>
     <string name="book_detail_add_to_cart">Emprunter</string>
     <string name="unauthorized_http_error">Vous devez être authentifié</string>
+    <plurals name="book_detail_lend_button_selected_quantity">
+        <item quantity="one">Quantité sélectionnée : %1$d</item>
+        <item quantity="other">Quantités sélectionnées : %1$d</item>
+    </plurals>
+    <plurals name="quantity">
+        <item quantity="one">exemplaire</item>
+        <item quantity="other">exemplaires</item>
+    </plurals>
+    <string name="book_detail_lend_button_initial">Choisir une quantité à prêter</string>
+    <string name="book_detail_lend_confirm">✅ Confirmer</string>
+    <string name="side_bar_logout">Déconnexion</string>
+    <string name="side_bar_account">Compte</string>
 </resources>

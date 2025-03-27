@@ -110,4 +110,16 @@
     <string name="book_detail_added_to_cart">Added to cart</string>
     <string name="book_detail_add_to_cart">Borrow</string>
     <string name="unauthorized_http_error">You must be authenticated</string>
+    <plurals name="book_detail_lend_button_selected_quantity">
+        <item quantity="one">Selected quantity : %1$d</item>
+        <item quantity="other">Selected quantities : %1$d</item>
+    </plurals>
+    <plurals name="quantity">
+        <item quantity="one">copy</item>
+        <item quantity="other">copies</item>
+    </plurals>
+    <string name="book_detail_lend_button_initial">Choose a quantity to lend</string>
+    <string name="book_detail_lend_confirm">✅ Confirm</string>
+    <string name="side_bar_logout">Logout</string>
+    <string name="side_bar_account">Account</string>
 </resources>
