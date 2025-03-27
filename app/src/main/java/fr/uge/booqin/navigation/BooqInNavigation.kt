@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Favorite
@@ -84,7 +85,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
     data object Subscriptions : Screen("scanner", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
-    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.Outlined.Settings/*Book*/, contentDescription = stringResource(R.string.side_bar_service_settings)) })
+    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(painterResource(R.drawable.baseline_menu_book_24), contentDescription = stringResource(R.string.side_bar_service_settings)) })
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
@@ -224,6 +225,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
+        composable(Screen.ServiceSettings.route) { ServiceSettingsScreen() }
 
         composable(Screen.BookDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
