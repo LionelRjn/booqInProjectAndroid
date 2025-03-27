@@ -40,8 +40,8 @@ class BookRegisterFormViewModel : ViewModel() {
 
     private fun validateFields() {
         val response = _formResponse.value
-        if (response is ApiResponse.Error<*>) {
-            val data = response.data as RegisterFormErrorResponse
+        if (response is ApiResponse.Error<*> && response.data is RegisterFormErrorResponse) {
+            val data = response.data
             when (response.code) {
                 HTTP_BAD_REQUEST, HTTP_ENTITY_TOO_LARGE -> errors.value = data.fieldErrors!!
                 HTTP_CONFLICT -> similarBook.value = data.similarBook!!
@@ -95,6 +95,7 @@ class BookRegisterFormViewModel : ViewModel() {
                 categories = categories.value
             )
             _formResponse.value = repository.registerBook(context, book, imageFile.value)
+            Log.i("aaaaa", "AAAAAA: ${_formResponse.value}")
             validateFields()
         }
     }

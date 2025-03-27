@@ -15,11 +15,11 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface BookService {
-    @POST("books/register-book/{isbn}")
+    @POST("register-book/{isbn}")
     suspend fun fetchBookByISBN(@Path("isbn") isbn: String): Response<BookPageID>
 
     @Multipart
-    @POST("books/register-book")
+    @POST("register-book-form")
     suspend fun registerBook(
         @Part("bookInfos") bookInfos: RequestBody,
         @Part file: MultipartBody.Part?
@@ -28,6 +28,6 @@ interface BookService {
     @GET("books/{id}")
     suspend fun fetchBookById(@Path("id") id: Long): Response<BookResponse>
 
-    @POST("books/register-books-by-author")
+    @POST("register-books-by-author")
     suspend fun registerBooksByAuthor(@Body books: RegisteredByAuthorBody) : Response<RegisteredByAuthorResponse>
 }

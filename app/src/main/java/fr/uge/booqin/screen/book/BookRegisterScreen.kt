@@ -292,6 +292,10 @@ fun BookRegisterScreen(
         }
 
         item {
+            BookRegisterResponse(formResponse)
+        }
+
+        item {
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
@@ -300,10 +304,6 @@ fun BookRegisterScreen(
             ) {
                 Text(stringResource(R.string.book_form_register_button))
             }
-        }
-
-        item {
-            BookRegisterResponse(formResponse)
         }
     }
 }
