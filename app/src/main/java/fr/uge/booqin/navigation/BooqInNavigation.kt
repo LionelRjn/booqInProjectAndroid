@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Create
@@ -87,7 +88,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
-    data object HiddenGames : Screen("games", R.string.hidden_games, {})
+    data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
     data object Payment: Screen("payment", 0, {})
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
     data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {})

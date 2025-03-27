@@ -6,6 +6,7 @@ import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookDetails
+import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.cart.CartDetails
 import fr.uge.booqin.model.cart.PaymentResponse
 import retrofit2.HttpException

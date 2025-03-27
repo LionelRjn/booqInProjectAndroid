@@ -107,4 +107,6 @@
     <string name="borrowing_detail_loandetails">📅 Loan Details</string>
     <string name="borrowing_detail_borrowedon">Borrowed on :</string>
     <string name="borrowing_detail_duedate">Due Date :</string>
+    <string name="book_detail_added_to_cart">Added to cart</string>
+    <string name="book_detail_add_to_cart">Borrow</string>
 </resources>

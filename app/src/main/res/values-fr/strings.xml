@@ -105,4 +105,6 @@
     <string name="borrowing_detail_loandetails">📅 Détails de l\'emprunt</string>
     <string name="borrowing_detail_borrowedon">"Emprunté le : "</string>
     <string name="borrowing_detail_duedate">"Fini le : "</string>
+    <string name="book_detail_added_to_cart">Livre ajouté au panier</string>
+    <string name="book_detail_add_to_cart">Emprunter</string>
 </resources>
