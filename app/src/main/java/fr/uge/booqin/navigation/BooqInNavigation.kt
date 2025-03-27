@@ -31,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.uge.booqin.R
+import fr.uge.booqin.api.GlobalAuthState
 
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
@@ -84,12 +87,12 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
     data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
-    data object Subscriptions : Screen("scanner", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
+    data object Subscriptions : Screen("subscriptions", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
     data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(painterResource(R.drawable.baseline_menu_book_24), contentDescription = stringResource(R.string.side_bar_service_settings)) })
+    data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {})
-    data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
     data object Payment: Screen("payment", 0, {})
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
     data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {})
@@ -113,6 +116,16 @@ fun App() {
 
     val currentRoute by navController.currentBackStackEntryAsState()
     val isCameraScreen = currentRoute?.destination?.route == Screen.Scanner.route
+    val unauthorized by GlobalAuthState.unauthorizedEvent.collectAsState()
+
+    LaunchedEffect(unauthorized) {
+        if (unauthorized) {
+            GlobalAuthState.reset()
+            navController.navigate(Screen.Login.route) {
+                popUpTo(Screen.Login.route) { inclusive = true }
+            }
+        }
+    }
 
     ModalNavigationDrawer(
         drawerContent = {

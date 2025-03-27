@@ -26,6 +26,7 @@ import java.net.HttpURLConnection.HTTP_CONFLICT
 import java.net.HttpURLConnection.HTTP_ENTITY_TOO_LARGE
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.HttpURLConnection.HTTP_OK
+import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 
 class BookRepository {
     suspend fun fetchBookByISBN(context: Context, isbn: String): ApiResponse<BookPageID> {
@@ -41,6 +42,11 @@ class BookRepository {
 
                 HTTP_NOT_FOUND -> ApiResponseGenericError(
                     context.getString(R.string.book_not_found),
+                    response.code()
+                )
+
+                HTTP_UNAUTHORIZED -> ApiResponseGenericError(
+                    context.getString(R.string.unauthorized_http_error),
                     response.code()
                 )
 
@@ -122,6 +128,11 @@ class BookRepository {
                     )
                 }
 
+                HTTP_UNAUTHORIZED -> ApiResponseGenericError(
+                    context.getString(R.string.unauthorized_http_error),
+                    response.code()
+                )
+
                 else -> ApiResponseGenericError(
                     context.getString(R.string.unknown_error),
                     response.code()
@@ -147,6 +158,10 @@ class BookRepository {
             val response = RetrofitClient.bookService.registerBooksByAuthor(body)
             when (response.code()) {
                 HTTP_OK -> ApiResponse.Success(response.body()!!)
+                HTTP_UNAUTHORIZED -> ApiResponseGenericError(
+                    context.getString(R.string.unauthorized_http_error),
+                    response.code()
+                )
                 else -> ApiResponseGenericError(
                     context.getString(R.string.unknown_error),
                     response.code()

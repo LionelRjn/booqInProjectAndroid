@@ -107,4 +107,5 @@
     <string name="borrowing_detail_duedate">"Fini le : "</string>
     <string name="book_detail_added_to_cart">Livre ajouté au panier</string>
     <string name="book_detail_add_to_cart">Emprunter</string>
+    <string name="unauthorized_http_error">Vous devez être authentifié</string>
 </resources>

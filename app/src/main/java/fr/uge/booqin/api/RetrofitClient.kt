@@ -13,9 +13,11 @@ import fr.uge.booqin.api.user.UserApiService
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 
 object RetrofitClient {
     private val json = Json { ignoreUnknownKeys = true }
@@ -27,8 +29,17 @@ object RetrofitClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
+    private val authInterceptor = Interceptor { chain ->
+        val response = chain.proceed(chain.request())
+        if (response.code == HTTP_UNAUTHORIZED) {
+            GlobalAuthState.triggerUnauthorized()
+        }
+        response
+    }
+
     private val client = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
+        .addInterceptor(authInterceptor)
         .cookieJar(cookieJar) // Ajouter le CookieJar
         .build()
 

@@ -109,4 +109,5 @@
     <string name="borrowing_detail_duedate">Due Date :</string>
     <string name="book_detail_added_to_cart">Added to cart</string>
     <string name="book_detail_add_to_cart">Borrow</string>
+    <string name="unauthorized_http_error">You must be authenticated</string>
 </resources>
