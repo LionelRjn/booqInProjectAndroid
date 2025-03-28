@@ -147,7 +147,7 @@ fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit) {
         item {
             CategoryChips(categories = book.categories)
         }
-        
+
         if (bookResponse.book.availableCopies > 0) {
             item {
                 AddToCartButton(

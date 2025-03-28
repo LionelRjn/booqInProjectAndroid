@@ -1,0 +1,14 @@
+#fastlance/FastFile
+default_platform(:android)
+
+platform :android do
+  desc "Publier les métadonnées sur Google Play"
+  lane :deploy do
+    supply(
+      track: 'production',
+      metadata_path: 'fastlane/metadata/android',
+      skip_upload_apk: true,
+      release_status: 'draft'
+    )
+  end
+end
