@@ -43,25 +43,9 @@ import fr.uge.booqin.bookapi.googlebooks.isBookScanServiceActive
 import fr.uge.booqin.bookapi.googlebooks.toggleBookScanService
 import kotlinx.coroutines.delay
 import java.util.Locale
-import kotlin.math.max
-import kotlin.math.min
 
 enum class IntervalMode(val minValue: Long, val maxValue: Long, val toMillis: Long) {
     HOURS(1L, 24L, 3600000L), SECONDS(10L, 3600L, 1000L);
-
-//    fun minValue() : Long {
-//        return when (this) {
-//            HOURS -> 1L
-//            SECONDS -> 10L
-//        }
-//    }
-//
-//    fun maxValue() : Long {
-//        return when (this) {
-//            HOURS -> 24L
-//            SECONDS -> 3600L
-//        }
-//    }
 }
 
 @Composable
@@ -110,9 +94,7 @@ fun ServiceSettingsScreen(context: Context = LocalContext.current) {
 
         if (!RetrofitClient.isAuthenticated()) {
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             ) {

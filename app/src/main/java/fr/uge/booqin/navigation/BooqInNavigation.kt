@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,7 @@ import androidx.navigation.navArgument
 import fr.uge.booqin.R
 import fr.uge.booqin.api.GlobalAuthState
 import fr.uge.booqin.api.RetrofitClient
+import fr.uge.booqin.bookapi.googlebooks.deactivateService
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
@@ -216,6 +218,7 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.Logout.route) {
             RetrofitClient.clearCookies()
+            LocalContext.current.deactivateService()
             LaunchedEffect(Unit) {
                 navController.navigate(Screen.Home.route) {
                     popUpTo(Screen.Logout.route) { inclusive = true }
@@ -296,16 +299,6 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.ToLend.route) { LoanableBookScreen(navController, true) }
         composable(Screen.Borrowed.route) { LoanableBookScreen(navController, false) }
-    }
-}
-
-@Composable
-fun BookPageTest(navController: NavHostController) {
-    NavHost(navController, startDestination = "book_detail/252") {
-
-        composable("service_settings") { ServiceSettingsScreen() }
-
-
     }
 }
 
