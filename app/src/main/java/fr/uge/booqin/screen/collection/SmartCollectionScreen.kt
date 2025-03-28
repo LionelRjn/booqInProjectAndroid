@@ -1,6 +1,7 @@
 package fr.uge.booqin.screen.collection
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -158,6 +159,7 @@ fun SmartCollectionForm(onSubmit: (SmartCollectionCriteria) -> Unit) {
         }
         item {
             Button(
+
                 onClick = {
                     val criteria = SmartCollectionCriteria(
                         collectionName = collectionName,
@@ -170,7 +172,7 @@ fun SmartCollectionForm(onSubmit: (SmartCollectionCriteria) -> Unit) {
                     )
                     onSubmit(criteria)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().clickable { isFormValid(title, authorName, publisher, category, publishedBefore, publishedAfter)}
             ) {
                 Text(stringResource(R.string.smartcollection_submit))
             }
@@ -180,12 +182,24 @@ fun SmartCollectionForm(onSubmit: (SmartCollectionCriteria) -> Unit) {
 
 @Composable
 fun FormValidationText(title: String?, authorName: String?, publisher: String? ,category: String?, publishedAfter: Int?, publishedBefore: Int?) {
-    if (!isAtLeastOneCriterionValid(title, authorName, publisher, category) && publishedAfter == null && publishedBefore == null) {
+    val atLeastOne = isAtLeastOneCriterionValid(title, authorName, publisher, category)
+    if (!atLeastOne && publishedAfter == null && publishedBefore == null) {
         Text(stringResource(R.string.smartcollection_errors_atLeastOneCriterion), color = Color.Red)
     }
-    else if (!isAtLeastOneCriterionValid(title, authorName, publisher, category) && !datesAreValid(publishedBefore, publishedAfter)) {
+    else if (!atLeastOne && !datesAreValid(publishedBefore, publishedAfter)) {
         Text(stringResource(R.string.smartcollection_errors_datesInvalid), color = Color.Red)
     }
+}
+
+private fun isFormValid(title: String?, authorName: String?, publisher: String? ,category: String?, publishedBefore: Int?, publishedAfter: Int?): Boolean {
+    val atLeastOne = isAtLeastOneCriterionValid(title, authorName, publisher, category)
+    if (!atLeastOne && publishedAfter == null && publishedBefore == null) {
+        return false
+    }
+    else if (!atLeastOne && !datesAreValid(publishedBefore, publishedAfter)) {
+        return false
+    }
+    return true;
 }
 
 private fun isTitleCriterionValid(title: String?): Boolean {
