@@ -53,6 +53,7 @@ import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.screen.book.BookDetailScreen
 import fr.uge.booqin.screen.book.BookRegisterScreen
 import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.book.LoanableBookScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
@@ -91,13 +92,21 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Subscriptions : Screen("subscriptions", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
     data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(painterResource(R.drawable.baseline_menu_book_24), contentDescription = stringResource(R.string.side_bar_service_settings)) })
     data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
+    data object ToLend : Screen("to_lend", R.string.to_lend, {})
+    data object Borrowed : Screen("borrowed", R.string.borrowed, {})
 
     // other screen
-    data object BookDetail : Screen("book_detail/{id}", 0, {})
+    data object BookDetail : Screen("book_detail/{id}", 0, {}) {
+        fun createRoute(id: Long) = "book_detail/$id"
+    }
     data object Payment: Screen("payment", 0, {})
     data object SmartCollectionForm: Screen("smart_collection", R.string.smartcollection, {})
-    data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {})
-    data object BorrowingDetail : Screen("borrowings/{id}", 0, {})
+    data object ShippingLabelDetail : Screen("shipping_label/{id}", 0, {}) {
+        fun createRoute(id: Long) = "shipping_label/$id"
+    }
+    data object BorrowingDetail : Screen("borrowings/{id}", 0, {}) {
+        fun createRoute(id: Long) = "borrowings/$id"
+    }
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -254,62 +263,49 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.BookDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: -1
-            BookDetailScreen(navController, id)
+            val id = backStackEntry.arguments?.getLong("id")
+            id?.let {
+                BookDetailScreen(navController, id)
+            }
         }
         composable(Screen.HiddenGames.route) { CodeEntryScreen(navController) }
 
         composable(Screen.SmartCollectionForm.route) { SmartCollectionScreen(navController) }
         composable(Screen.Subscriptions.route) { val repository = SubscribeRepository()
             SubscriptionsScreen(navController, repository) }
-    }
-}
-/*
-@Composable
-fun BookPageTest(navController: NavHostController) {
-    navController.navigate("book_detail/252") {
-
-        composable("service_settings") { ServiceSettingsScreen() }
 
         composable(
             Screen.ShippingLabelDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: -1
-            ShippingLabelScreen(navController, id)
+            val id = backStackEntry.arguments?.getLong("id")
+            id?.let {
+                ShippingLabelScreen(navController, id)
+            }
         }
 
         composable(
             Screen.BorrowingDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: -1
-            BorrowingDetailScreen(navController, id)
+            val id = backStackEntry.arguments?.getLong("id")
+            id?.let {
+                BorrowingDetailScreen(navController, id)
+            }
         }
+
+        composable(Screen.ToLend.route) { LoanableBookScreen(navController, true) }
+        composable(Screen.Borrowed.route) { LoanableBookScreen(navController, false) }
     }
 }
-*/
+
 @Composable
 fun BookPageTest(navController: NavHostController) {
     NavHost(navController, startDestination = "book_detail/252") {
 
         composable("service_settings") { ServiceSettingsScreen() }
 
-        composable(
-            Screen.ShippingLabelDetail.route,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: -1
-            ShippingLabelScreen(navController, id)
-        }
 
-        composable(
-            Screen.BorrowingDetail.route,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: -1
-            BorrowingDetailScreen(navController, id)
-        }
     }
 }
 

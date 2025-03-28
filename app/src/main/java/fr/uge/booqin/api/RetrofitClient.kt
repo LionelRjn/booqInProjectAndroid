@@ -2,6 +2,7 @@ package fr.uge.booqin.api
 
 import android.content.Context
 import fr.uge.booqin.api.book.BookService
+import fr.uge.booqin.api.book.LoanableBookService
 import fr.uge.booqin.api.cart.CartService
 import fr.uge.booqin.api.cart.PaymentService
 import fr.uge.booqin.api.collection.SmartCollectionService
@@ -76,4 +77,5 @@ object RetrofitClient {
 
     val shippingLabelService : ShippingLabelService by lazy { retrofit.create(ShippingLabelService::class.java)}
     val borrowingService : BorrowingService by lazy { retrofit.create(BorrowingService::class.java)}
+    val loanableBookService: LoanableBookService by lazy { retrofit.create(LoanableBookService::class.java) }
 }

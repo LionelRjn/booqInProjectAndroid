@@ -113,7 +113,7 @@ fun BookRegisterScreen(
         if (formResponse is ApiResponse.Success) {
             val book = (formResponse as ApiResponse.Success<BookPageID>).data
             Log.i("success register", "Book ID: ${book.id}")
-            navController.navigate("book_detail/${book.id}") {
+            navController.navigate(Screen.BookDetail.createRoute(book.id)) {
                 popUpTo(Screen.BookRegisterForm.route) { inclusive = true }
             }
             viewModel.resetFormResponse()

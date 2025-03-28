@@ -67,21 +67,37 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-        ExpandableDrawerItem(
-            title = stringResource(R.string.side_bar_account),
-            navController = navController,
-            drawerState = drawerState,
-            scope = scope,
-            subItems = listOf(
-                if (RetrofitClient.isAuthenticated()) Screen.Logout else Screen.Login,
-                Screen.Register,
-                Screen.ValidationCode,
-                Screen.Subscriptions
-            ),
-            isExpanded = isAccountSettingsExpanded,
-            currentRoute,
-            onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
-        )
+        if (RetrofitClient.isAuthenticated()) {
+            ExpandableDrawerItem(
+                title = stringResource(R.string.side_bar_account),
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                subItems = listOf(
+                    Screen.Subscriptions,
+                    Screen.Logout,
+
+                ),
+                isExpanded = isAccountSettingsExpanded,
+                currentRoute,
+                onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
+            )
+        } else {
+            ExpandableDrawerItem(
+                title = stringResource(R.string.side_bar_account),
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                subItems = listOf(
+                    Screen.Register,
+                    Screen.ValidationCode,
+                    Screen.Login,
+                ),
+                isExpanded = isAccountSettingsExpanded,
+                currentRoute,
+                onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
+            )
+        }
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
@@ -113,6 +129,16 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             scope = scope,
             currentRoute
         )
+
+        listOf(Screen.ToLend, Screen.Borrowed).forEach { screen ->
+            DrawerItem(
+                screen = screen,
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                currentRoute
+            )
+        }
     }
 
 }

@@ -1,6 +1,5 @@
 package fr.uge.booqin.screen.book
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,15 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,21 +20,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,9 +47,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
-import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
+import fr.uge.booqin.navigation.Screen
+import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.book.BookDetailViewModel
 
@@ -77,17 +68,9 @@ fun BookDetailScreen(
         viewModel.fetchBookById(context, bookId)
     }
 
-    when (bookResponse) {
-        is ApiResponse.Loading -> {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize(Alignment.Center)
-            )
-        }
-
-        is ApiResponse.Success -> {
-            val book = (bookResponse as ApiResponse.Success<BookResponse>).data
+    ApiResponseHandler(
+        response = bookResponse,
+        onSuccess = { book ->
             BookDetailContent(
                 bookResponse = book,
                 onAddToCart = {
@@ -98,38 +81,25 @@ fun BookDetailScreen(
                 },
             )
         }
+    )
 
-        is ApiResponse.Error<*> -> {
-            Text("${stringResource(R.string.error)} : ${(bookResponse as ApiResponse.Error<*>).message}")
-        }
-    }
-
-    when(loanResponse) {
-        is ApiResponse.Loading -> {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize(Alignment.Center)
-            )
-        }
-
-        is ApiResponse.Success -> {
+    ApiResponseHandler(
+        response = loanResponse,
+        onSuccess = {
             viewModel.resetLendResponse()
-            TODO()
+            navController.navigate(Screen.ToLend.route) {
+                popUpTo(Screen.BookDetail.createRoute(bookId)) {
+                    inclusive = false
+                }
+            }
         }
-
-        is ApiResponse.Error<*> -> {
-            Text("${stringResource(R.string.error)} : ${(loanResponse as ApiResponse.Error<*>).message}")
-        }
-
-        null -> {}
-    }
+    )
 }
 
 @Composable
 fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, onLendBook: (Int) -> Unit) {
     val book = bookResponse.book
-    LazyColumn( // Permet le défilement vertical
+    LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
