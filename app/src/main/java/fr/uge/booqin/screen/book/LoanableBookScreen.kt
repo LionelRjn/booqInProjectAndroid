@@ -169,13 +169,19 @@ fun CollectionGrid(
                         book = book,
                         isOwner = isOwner,
                         onClick = {
-                            if (book.currentLoan != null) {
-                                navController.navigate(Screen.BorrowingDetail.createRoute(book.currentLoan.id)) {
-                                    popUpTo(Screen.BookRegisterForm.route) { inclusive = false }
+                            book.currentLoan?.let {
+                                if (isOwner) {
+                                    navController.navigate(Screen.ShippingLabelDetail.createRoute(book.currentLoan.id)) {
+                                        popUpTo(Screen.ShippingLabelDetail.route) { inclusive = false }
+                                    }
+                                } else {
+                                    navController.navigate(Screen.BorrowingDetail.createRoute(book.currentLoan.id)) {
+                                        popUpTo(Screen.BorrowingDetail.route) { inclusive = false }
+                                    }
                                 }
-                            } else {
+                            } ?: run {
                                 navController.navigate(Screen.BookDetail.createRoute(book.book.id)) {
-                                    popUpTo(Screen.BookRegisterForm.route) { inclusive = false }
+                                    popUpTo(Screen.BookDetail.route) { inclusive = false }
                                 }
                             }
                         },
