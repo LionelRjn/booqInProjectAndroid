@@ -39,7 +39,7 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
     var isBookSettingsExpanded by remember { mutableStateOf(false) }
     var isAccountSettingsExpanded by remember { mutableStateOf(false) }
 
-    // se souvenir du chemin courant pour ne pas réactiver la caméra (sinon elle se fige)
+    // remember the current path so as not to reactivate the camera (otherwise it freezes)
     val currentRoute = currentRoute(navController)
 
     Column(
@@ -76,7 +76,6 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
                 subItems = listOf(
                     Screen.Subscriptions,
                     Screen.Logout,
-
                 ),
                 isExpanded = isAccountSettingsExpanded,
                 currentRoute,

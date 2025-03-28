@@ -90,7 +90,7 @@
     <string name="service_channel_name">Service de scan de livres</string>
     <string name="service_channel_description">Canal utilisé pour le service de scan Google Books</string>
     <string name="service_notification_title">Recherche Google Books</string>
-    <string name="service_notification_update_content">Nombre total de livres enregistrés</string>
+    <string name="service_notification_update_content">Nombre total de livres enregistrés : %1$d</string>
     <string name="service_time_remaining">Prochain enregistrement dans : %1$s</string>
     <string name="service_notification_first_message">Enregistrement en cours...</string>
     <string name="shipping_label_details_lender">📤 Expéditeur</string>

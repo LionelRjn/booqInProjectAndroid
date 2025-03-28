@@ -49,6 +49,7 @@ class BookScanService : Service() {
         serviceScope.launch {
             val api = GoogleBooksAPI()
             if (!::authorList.isInitialized) {
+                Log.i("BookScanService", "loading authors")
                 authorList = loadAuthorsFromRaw()
             }
             while (isRunning) {
@@ -93,7 +94,7 @@ class BookScanService : Service() {
                         }
                     }
                 }
-                updateNotification("${getString(R.string.service_notification_update_content)} : $currentRegistered")
+                updateNotification(getString(R.string.service_notification_update_content, currentRegistered))
             }
         }
         return START_STICKY
