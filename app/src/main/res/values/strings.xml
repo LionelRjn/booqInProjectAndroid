@@ -85,7 +85,7 @@
     <string name="side_bar_service_settings">Service settings</string>
     <string name="service_google_books">Google Books service</string>
     <string name="service_author_count_slider">Number of authors to be processed : %1$d</string>
-    <string name="service_interval_slider">Interval between executions : %1$dh</string>
+    <string name="service_interval_text">Interval between executions</string>
     <string name="service_parameters_change">⚠️ Restart the service to apply the changes</string>
     <string name="service_card_infos">The server automatically registers books once a day. If you wish to contribute to this automatic enrichment, you can activate this service. It will query the Google Books API with authors randomly selected from a local file, and send the results to the server.</string>
     <string name="service_card_about">About the service</string>
@@ -141,4 +141,8 @@
     <string name="pagination_total_items">Total : %1$d</string>
     <string name="previous_page">Previous page</string>
     <string name="next_page">Next page</string>
+    <string name="service_auth_required_title">Login required</string>
+    <string name="service_auth_required_message">You must be logged in to use this service.</string>
+    <string name="service_filter_hours">Hours</string>
+    <string name="service_filter_seconds">Seconds</string>
 </resources>
