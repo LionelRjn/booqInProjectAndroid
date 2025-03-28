@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
 import fr.uge.booqin.navigation.Screen
@@ -163,27 +164,29 @@ fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, o
         item {
             CategoryChips(categories = book.categories)
         }
-        
-        if (bookResponse.book.availableCopies > 0) {
+
+        if (RetrofitClient.isAuthenticated()) {
+            if (bookResponse.book.availableCopies > 0) {
+                item {
+                    AddToCartButton(
+                        onClick = { onAddToCart(book.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    )
+                }
+            }
+
             item {
-                AddToCartButton(
-                    onClick = { onAddToCart(book.id) },
+                LoanQuantitySelector(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
+                    onQuantitySelected = {
+                        onLendBook(it)
+                    }
                 )
             }
-        }
-
-        item {
-            LoanQuantitySelector(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                onQuantitySelected = {
-                    onLendBook(it)
-                }
-            )
         }
     }
 }
