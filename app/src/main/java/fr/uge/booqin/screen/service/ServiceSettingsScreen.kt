@@ -46,22 +46,22 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 
-enum class IntervalMode {
-    HOURS, SECONDS;
+enum class IntervalMode(val minValue: Long, val maxValue: Long, val toMillis: Long) {
+    HOURS(1L, 24L, 3600000L), SECONDS(10L, 3600L, 1000L);
 
-    fun minValue() : Number {
-        return when (this) {
-            HOURS -> 1f
-            SECONDS -> 60L
-        }
-    }
-
-    fun maxValue() : Number {
-        return when (this) {
-            HOURS -> 24f
-            SECONDS -> 3600L
-        }
-    }
+//    fun minValue() : Long {
+//        return when (this) {
+//            HOURS -> 1L
+//            SECONDS -> 10L
+//        }
+//    }
+//
+//    fun maxValue() : Long {
+//        return when (this) {
+//            HOURS -> 24L
+//            SECONDS -> 3600L
+//        }
+//    }
 }
 
 @Composable
@@ -70,7 +70,7 @@ fun ServiceSettingsScreen(context: Context = LocalContext.current) {
     var authorCount by rememberSaveable { mutableFloatStateOf(initialAuthorCount.toFloat()) }
 
     var intervalMode by rememberSaveable { mutableStateOf(IntervalMode.HOURS) }
-    var intervalHours by rememberSaveable { mutableFloatStateOf(defaultTimeChoice(IntervalMode.HOURS, initialIntervalMillis) as Float) }
+    var intervalHours by rememberSaveable { mutableFloatStateOf(defaultTimeChoice(IntervalMode.HOURS, initialIntervalMillis).toFloat()) }
     var intervalSecondsText by rememberSaveable { mutableStateOf("${defaultTimeChoice(IntervalMode.SECONDS, initialIntervalMillis)}") }
 
     var isServiceRunning by remember { mutableStateOf(context.isBookScanServiceActive()) }
@@ -156,7 +156,7 @@ fun ServiceSettingsScreen(context: Context = LocalContext.current) {
                 steps = 22
             )
         } else {
-            Text("${intervalSecondsText.toLongOrNull() ?: 60}s")
+            Text("${intervalSecondsText.toLongOrNull()?.coerceIn(intervalMode.minValue, intervalMode.maxValue) ?: intervalMode.minValue}s")
             OutlinedTextField(
                 value = intervalSecondsText,
                 onValueChange = { intervalSecondsText = it },
@@ -207,16 +207,16 @@ fun ServiceSettingsScreen(context: Context = LocalContext.current) {
 
 fun defaultTimeChoice(mode: IntervalMode, initialIntervalMillis: Long): Number {
     return when (mode) {
-        IntervalMode.HOURS -> min(mode.maxValue() as Float, max(mode.minValue() as Float, (initialIntervalMillis / 3600000f)))
-        IntervalMode.SECONDS -> min(mode.maxValue() as Long, max(mode.minValue() as Long, initialIntervalMillis / 1000L))
+        IntervalMode.HOURS -> (initialIntervalMillis / mode.toMillis).coerceIn(mode.minValue, mode.maxValue)
+        IntervalMode.SECONDS -> (initialIntervalMillis / mode.toMillis).coerceIn(mode.minValue, mode.maxValue)
     }
 }
 
 fun timeToMillis(mode: IntervalMode, intervalHours: Float, intervalSecondsText: String): Long {
     return if (mode == IntervalMode.HOURS) {
-        (intervalHours * 3600 * 1000).toLong()
+        (intervalHours * mode.toMillis).toLong()
     } else {
-        (intervalSecondsText.toLongOrNull()?.let { max(10L, it) } ?: 60L) * 1000L
+        (intervalSecondsText.toLongOrNull()?.coerceIn(mode.minValue, mode.maxValue) ?: mode.minValue) * mode.toMillis
     }
 }
 
