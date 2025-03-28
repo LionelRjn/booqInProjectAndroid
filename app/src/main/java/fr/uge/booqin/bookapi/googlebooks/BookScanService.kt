@@ -52,8 +52,10 @@ class BookScanService : Service() {
                 authorList = loadAuthorsFromRaw()
             }
             while (isRunning) {
+                // in case the cookie expired
                 if (!RetrofitClient.isAuthenticated()) {
                     Log.i("BookScanService", "User not authenticated, service stopped")
+                    deactivateService()
                     stopSelf()
                     return@launch
                 }
@@ -78,6 +80,7 @@ class BookScanService : Service() {
                                 errorCount++
                                 if (errorCount >= MAX_SERVER_ERROR) {
                                     Log.w("BookScanService", "Too many server errors ($errorCount), service stopped")
+                                    deactivateService()
                                     stopSelf()
                                     return@launch
                                 }
@@ -167,6 +170,8 @@ class BookScanService : Service() {
         const val MAX_SERVER_ERROR = 3
     }
 }
+
+// TODO: DataStore https://developer.android.com/topic/libraries/architecture/datastore?hl=fr
 
 fun Context.toggleBookScanService(isRunning: Boolean, authorCount: Int, intervalMillis: Long) {
     val intent = Intent(this, BookScanService::class.java)
