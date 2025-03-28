@@ -2,6 +2,7 @@ package fr.uge.booqin.api.book;
 
 import fr.uge.booqin.model.book.BookPageID
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.book.LoanRequest
 import fr.uge.booqin.model.book.RegisteredByAuthorBody
 import fr.uge.booqin.model.book.RegisteredByAuthorResponse
 import okhttp3.MultipartBody
@@ -15,11 +16,11 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface BookService {
-    @POST("books/register-book/{isbn}")
+    @POST("register-book/{isbn}")
     suspend fun fetchBookByISBN(@Path("isbn") isbn: String): Response<BookPageID>
 
     @Multipart
-    @POST("books/register-book")
+    @POST("register-book-form")
     suspend fun registerBook(
         @Part("bookInfos") bookInfos: RequestBody,
         @Part file: MultipartBody.Part?
@@ -28,6 +29,12 @@ interface BookService {
     @GET("books/{id}")
     suspend fun fetchBookById(@Path("id") id: Long): Response<BookResponse>
 
-    @POST("books/register-books-by-author")
+    @POST("register-books-by-author")
     suspend fun registerBooksByAuthor(@Body books: RegisteredByAuthorBody) : Response<RegisteredByAuthorResponse>
+
+    @POST("books/lend/{id}")
+    suspend fun lendBook(
+        @Path("id") bookId: Long,
+        @Body loanRequest: LoanRequest
+    ): Response<Unit>
 }

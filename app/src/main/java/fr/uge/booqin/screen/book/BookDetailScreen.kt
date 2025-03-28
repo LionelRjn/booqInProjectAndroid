@@ -10,15 +10,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,9 +47,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
-import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
+import fr.uge.booqin.navigation.Screen
+import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.book.BookDetailViewModel
 
@@ -55,35 +63,44 @@ fun BookDetailScreen(
 ) {
     val context = LocalContext.current
     val bookResponse by viewModel.bookResponse.collectAsState()
+    val loanResponse by viewModel.loanResponse.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.fetchBookById(context, bookId)
     }
 
-    when (bookResponse) {
-        is ApiResponse.Loading -> {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize(Alignment.Center)
+    ApiResponseHandler(
+        response = bookResponse,
+        onSuccess = { book ->
+            BookDetailContent(
+                bookResponse = book,
+                onAddToCart = {
+                    viewModel.addToCart(context, bookId)
+                },
+                onLendBook = {
+                    viewModel.lendBook(context, bookId, it)
+                },
             )
         }
+    )
 
-        is ApiResponse.Success -> {
-            val book = (bookResponse as ApiResponse.Success<BookResponse>).data
-            BookDetailContent(book) {viewModel.addToCart(context, bookId)}
+    ApiResponseHandler(
+        response = loanResponse,
+        onSuccess = {
+            viewModel.resetLendResponse()
+            navController.navigate(Screen.ToLend.route) {
+                popUpTo(Screen.BookDetail.createRoute(bookId)) {
+                    inclusive = false
+                }
+            }
         }
-
-        is ApiResponse.Error<*> -> {
-            Text("${stringResource(R.string.error)} : ${(bookResponse as ApiResponse.Error<*>).message}")
-        }
-    }
+    )
 }
 
 @Composable
-fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit) {
+fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, onLendBook: (Int) -> Unit) {
     val book = bookResponse.book
-    LazyColumn( // Permet le défilement vertical
+    LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
@@ -148,13 +165,26 @@ fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit) {
             CategoryChips(categories = book.categories)
         }
 
-        if (bookResponse.book.availableCopies > 0) {
+        if (RetrofitClient.isAuthenticated()) {
+            if (bookResponse.book.availableCopies > 0) {
+                item {
+                    AddToCartButton(
+                        onClick = { onAddToCart(book.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    )
+                }
+            }
+
             item {
-                AddToCartButton(
-                    onClick = { onAddToCart(book.id) },
+                LoanQuantitySelector(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
+                    onQuantitySelected = {
+                        onLendBook(it)
+                    }
                 )
             }
         }
@@ -224,3 +254,110 @@ fun AddToCartButton(
         }
     }
 }
+
+@Composable
+fun LoanQuantitySelector(
+    modifier: Modifier = Modifier,
+    onQuantitySelected: (Int) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var selectedQuantity by remember { mutableStateOf<Int?>(null) }
+
+    Box(modifier = modifier) {
+        Button(
+            onClick = { expanded = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = RoundedCornerShape(12.dp),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 4.dp,
+                pressedElevation = 8.dp
+            )
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_menu_book_24),
+                    contentDescription = stringResource(R.string.book_detail_lend_button_initial),
+                )
+
+                val buttonText = selectedQuantity?.let { quantity ->
+                    pluralStringResource(
+                        R.plurals.book_detail_lend_button_selected_quantity,
+                        quantity,
+                        quantity
+                    )
+                } ?: stringResource(R.string.book_detail_lend_button_initial)
+                Text(
+                    text = buttonText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 400.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 300.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                (1..100).forEach { quantity ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "$quantity ${pluralStringResource(R.plurals.quantity, quantity, quantity)}"
+                            )
+                        },
+                        onClick = {
+                            selectedQuantity = quantity
+                        }
+                    )
+                }
+            }
+
+            if (selectedQuantity != null) {
+                HorizontalDivider()
+                Button(
+                    onClick = {
+                        selectedQuantity?.let { onQuantitySelected(it) }
+                        expanded = false
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 2.dp,
+                        pressedElevation = 6.dp
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_detail_lend_confirm),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+
+

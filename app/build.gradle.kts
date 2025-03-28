@@ -62,21 +62,33 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    // For code bar recognition with the camera
     implementation(libs.mlkit)
+    // serialize, de-serialize json
     implementation(libs.kotlinx.serialization.json)
+    // HTTP client to make REST API calls
     implementation(libs.retrofit)
+    // Integration between Retrofit and kotlinx.serialization
     implementation(libs.retrofit.kotlinx.serialization)
+    // Underlying HTTP client used by Retrofit
     implementation(libs.okhttp)
+    // Logs HTTP request and response details of Retrofit
     implementation(libs.okhttp.logging)
+    // for testing sealed class Screen in BooqInNavigation
     implementation(kotlin("reflect"))
+    // integration between CameraX and ML Kit library
     implementation(libs.androidx.camera.mlkit.vision)
+    // Navigation framework for Jetpack Compose
     implementation(libs.androidx.navigation.compose)
+    // CameraX components for camera functionality
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
+    // get permissions from user in Jetpack Compose
     implementation(libs.accompanist.permissions)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
+    // retrieve images from the user's phone storage
+    implementation(libs.coil.compose) // For Jetpack Compose
+    implementation(libs.coil.network.okhttp) // Uses OkHttp as the underlying image loader
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

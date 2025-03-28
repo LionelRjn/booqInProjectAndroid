@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.navigation.Screen.HiddenGames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -35,9 +36,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState) {
     val scope = rememberCoroutineScope()
-    var isSettingsExpanded by remember { mutableStateOf(false) }
+    var isBookSettingsExpanded by remember { mutableStateOf(false) }
+    var isAccountSettingsExpanded by remember { mutableStateOf(false) }
 
-    // se souvenir du chemin courant pour ne pas réactiver la caméra (sinon elle se fige)
+    // remember the current path so as not to reactivate the camera (otherwise it freezes)
     val currentRoute = currentRoute(navController)
 
     Column(
@@ -52,8 +54,8 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             style = MaterialTheme.typography.titleLarge
         )
         HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
-//HHHHHHHHHHHHHHHHHHHHHHHHHEEEEEEEEEEEEEEEERRRRRRRRRRRRRRRREEEEEEEEE
-        listOf(Screen.Home, Screen.Search, Screen.Login, Screen.Register, Screen.ValidationCode , Screen.Search, Screen.Subscriptions/*Screen.Subscriptions, Screen.Library*/).forEach { screen ->
+
+        listOf(Screen.Home, Screen.Search).forEach { screen ->
             DrawerItem(
                 screen = screen,
                 navController = navController,
@@ -65,15 +67,48 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
+        if (RetrofitClient.isAuthenticated()) {
+            ExpandableDrawerItem(
+                title = stringResource(R.string.side_bar_account),
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                subItems = listOf(
+                    Screen.Subscriptions,
+                    Screen.Logout,
+                ),
+                isExpanded = isAccountSettingsExpanded,
+                currentRoute,
+                onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
+            )
+        } else {
+            ExpandableDrawerItem(
+                title = stringResource(R.string.side_bar_account),
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                subItems = listOf(
+                    Screen.Register,
+                    Screen.ValidationCode,
+                    Screen.Login,
+                ),
+                isExpanded = isAccountSettingsExpanded,
+                currentRoute,
+                onToggleExpand = { isAccountSettingsExpanded = !isAccountSettingsExpanded }
+            )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
         ExpandableDrawerItem(
             title = stringResource(R.string.side_bar_add_book),
             navController = navController,
             drawerState = drawerState,
             scope = scope,
-            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner),
-            isExpanded = isSettingsExpanded,
+            subItems = listOf(Screen.BookRegisterForm, Screen.Scanner, Screen.ServiceSettings),
+            isExpanded = isBookSettingsExpanded,
             currentRoute,
-            onToggleExpand = { isSettingsExpanded = !isSettingsExpanded }
+            onToggleExpand = { isBookSettingsExpanded = !isBookSettingsExpanded }
         )
 
         Spacer(Modifier.height(12.dp))
@@ -93,6 +128,16 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             scope = scope,
             currentRoute
         )
+
+        listOf(Screen.ToLend, Screen.Borrowed).forEach { screen ->
+            DrawerItem(
+                screen = screen,
+                navController = navController,
+                drawerState = drawerState,
+                scope = scope,
+                currentRoute
+            )
+        }
     }
 
 }

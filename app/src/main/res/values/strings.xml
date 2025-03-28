@@ -85,14 +85,14 @@
     <string name="side_bar_service_settings">Service settings</string>
     <string name="service_google_books">Google Books service</string>
     <string name="service_author_count_slider">Number of authors to be processed : %1$d</string>
-    <string name="service_interval_slider">Interval between executions : %1$dh</string>
+    <string name="service_interval_text">Interval between executions</string>
     <string name="service_parameters_change">⚠️ Restart the service to apply the changes</string>
     <string name="service_card_infos">The server automatically registers books once a day. If you wish to contribute to this automatic enrichment, you can activate this service. It will query the Google Books API with authors randomly selected from a local file, and send the results to the server.</string>
     <string name="service_card_about">About the service</string>
     <string name="service_channel_name">Book scanning service</string>
     <string name="service_channel_description">Channel used for Google Books scanning service</string>
     <string name="service_notification_title">Google Books search</string>
-    <string name="service_notification_update_content">Total number of books registered</string>
+    <string name="service_notification_update_content">Total number of books registered : %1$d</string>
     <string name="service_time_remaining">Next registration in: %1$s</string>
     <string name="service_notification_first_message">Registration in progress...</string>
     <string name="shipping_label_details_lender">📤 Sender</string>
@@ -109,4 +109,40 @@
     <string name="borrowing_detail_duedate">Due Date :</string>
     <string name="book_detail_added_to_cart">Added to cart</string>
     <string name="book_detail_add_to_cart">Borrow</string>
+    <string name="unauthorized_http_error">You must be authenticated</string>
+    <plurals name="book_detail_lend_button_selected_quantity">
+        <item quantity="one">Selected quantity : %1$d</item>
+        <item quantity="other">Selected quantities : %1$d</item>
+    </plurals>
+    <plurals name="quantity">
+        <item quantity="one">copy</item>
+        <item quantity="other">copies</item>
+    </plurals>
+    <string name="book_detail_lend_button_initial">Choose a quantity to lend</string>
+    <string name="book_detail_lend_confirm">✅ Confirm</string>
+    <string name="side_bar_logout">Logout</string>
+    <string name="side_bar_account">Account</string>
+    <string name="book_status_loanable">Loanable</string>
+    <string name="book_status_shipping">Shipping</string>
+    <string name="book_status_loaned">Loaned</string>
+    <string name="book_status_returned_or_need_to_be_returned">Returned or need to be returned</string>
+    <string name="to_lend">To lend</string>
+    <string name="borrowed">Borrowed</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="change_status">Change status</string>
+    <string name="borrowed_by">Borrowed by %1$s</string>
+    <string name="lend_by">Lend by %1$s</string>
+    <string name="delete">Delete</string>
+    <string name="loanable_book_delete_modal_title">Confirm deletion</string>
+    <string name="loanable_book_delete_modal_message">Do you really want to remove this book from the collection ?</string>
+    <string name="loanable_book_status_modal_title">Confirm status change</string>
+    <string name="loanable_book_status_modal_message">Do you really want to change the status of this book to \"%1$s\" ?</string>
+    <string name="pagination_total_items">Total : %1$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="service_auth_required_title">Login required</string>
+    <string name="service_auth_required_message">You must be logged in to use this service.</string>
+    <string name="service_filter_hours">Hours</string>
+    <string name="service_filter_seconds">Seconds</string>
 </resources>

@@ -83,14 +83,14 @@
     <string name="side_bar_service_settings">Paramètres du service</string>
     <string name="service_google_books">Service Google Books</string>
     <string name="service_author_count_slider">Nombre d’auteurs à traiter : %1$d</string>
-    <string name="service_interval_slider">Intervalle entre exécutions : %1$dh</string>
+    <string name="service_interval_text">Intervalle entre exécutions</string>
     <string name="service_parameters_change">⚠️ Redémarrez le service pour appliquer les modifications</string>
     <string name="service_card_infos">Le serveur enregistre automatiquement des livres une fois par jour. Si vous souhaitez contribuer à cet enrichissement de manière automatique, vous pouvez activer ce service. Il interrogera l\'API de Google Books avec des auteurs choisis aléatoirement depuis un fichier local, et enverra les résultats au serveur.</string>
     <string name="service_card_about">À propos du service</string>
     <string name="service_channel_name">Service de scan de livres</string>
     <string name="service_channel_description">Canal utilisé pour le service de scan Google Books</string>
     <string name="service_notification_title">Recherche Google Books</string>
-    <string name="service_notification_update_content">Nombre total de livres enregistrés</string>
+    <string name="service_notification_update_content">Nombre total de livres enregistrés : %1$d</string>
     <string name="service_time_remaining">Prochain enregistrement dans : %1$s</string>
     <string name="service_notification_first_message">Enregistrement en cours...</string>
     <string name="shipping_label_details_lender">📤 Expéditeur</string>
@@ -107,4 +107,40 @@
     <string name="borrowing_detail_duedate">"Fini le : "</string>
     <string name="book_detail_added_to_cart">Livre ajouté au panier</string>
     <string name="book_detail_add_to_cart">Emprunter</string>
+    <string name="unauthorized_http_error">Vous devez être authentifié</string>
+    <plurals name="book_detail_lend_button_selected_quantity">
+        <item quantity="one">Quantité sélectionnée : %1$d</item>
+        <item quantity="other">Quantités sélectionnées : %1$d</item>
+    </plurals>
+    <plurals name="quantity">
+        <item quantity="one">exemplaire</item>
+        <item quantity="other">exemplaires</item>
+    </plurals>
+    <string name="book_detail_lend_button_initial">Choisir une quantité à prêter</string>
+    <string name="book_detail_lend_confirm">✅ Confirmer</string>
+    <string name="side_bar_logout">Déconnexion</string>
+    <string name="side_bar_account">Compte</string>
+    <string name="book_status_loanable">Prêtable</string>
+    <string name="book_status_shipping">En cours d\'expédition</string>
+    <string name="book_status_loaned">Prêté</string>
+    <string name="book_status_returned_or_need_to_be_returned">En cours de retour ou prêtés, mais devant être rendus</string>
+    <string name="to_lend">Mes prêts</string>
+    <string name="borrowed">Mes emprunts</string>
+    <string name="confirm">Confirmer</string>
+    <string name="cancel">Annuler</string>
+    <string name="change_status">Modifier le status</string>
+    <string name="borrowed_by">Emprunté par %1$s</string>
+    <string name="lend_by">Prêter par %1$s</string>
+    <string name="delete">Supprimer</string>
+    <string name="loanable_book_delete_modal_title">Confirmer la suppression</string>
+    <string name="loanable_book_delete_modal_message">Voulez-vous vraiment supprimer ce livre de la collection ?</string>
+    <string name="loanable_book_status_modal_title">Confirmer le changement de statut</string>
+    <string name="loanable_book_status_modal_message">Voulez-vous vraiment changer le statut de ce livre en \"%1$s\" ?</string>
+    <string name="pagination_total_items">Total : %1$d</string>
+    <string name="previous_page">Page précédente</string>
+    <string name="next_page">Page suivante</string>
+    <string name="service_auth_required_title">Connexion requise</string>
+    <string name="service_auth_required_message">Vous devez être connecté pour utiliser ce service.</string>
+    <string name="service_filter_hours">Heures</string>
+    <string name="service_filter_seconds">Secondes</string>
 </resources>

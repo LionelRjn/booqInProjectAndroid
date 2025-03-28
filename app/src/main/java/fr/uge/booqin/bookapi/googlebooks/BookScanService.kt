@@ -13,8 +13,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookInfos
 import fr.uge.booqin.repository.book.BookRepository
+import fr.uge.booqin.screen.service.IntervalMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +32,7 @@ class BookScanService : Service() {
 
     private var isRunning = true
     private var currentRegistered = 0L
+    private var errorCount = 0
     private lateinit var authorList: List<String>
 
     override fun onCreate() {
@@ -46,9 +49,18 @@ class BookScanService : Service() {
         serviceScope.launch {
             val api = GoogleBooksAPI()
             if (!::authorList.isInitialized) {
+                Log.i("BookScanService", "loading authors")
                 authorList = loadAuthorsFromRaw()
             }
             while (isRunning) {
+                // in case the cookie expired
+                if (!RetrofitClient.isAuthenticated()) {
+                    Log.i("BookScanService", "User not authenticated, service stopped")
+                    deactivateService()
+                    stopSelf()
+                    return@launch
+                }
+
                 val prefs = getSharedPreferences("service", Context.MODE_PRIVATE)
                 prefs.edit().putLong(LAST_EXECUTION_TIME, System.currentTimeMillis()).apply()
                 delay(interval) // wait first in case the user spam the activate button
@@ -64,14 +76,25 @@ class BookScanService : Service() {
                             break
                         }
                         success = fetchServerResponse(author, result.bookInfos)
-                        if (success == -1) {
-                            break
+                        when (success) {
+                            -1 -> {
+                                errorCount++
+                                if (errorCount >= MAX_SERVER_ERROR) {
+                                    Log.w("BookScanService", "Too many server errors ($errorCount), service stopped")
+                                    deactivateService()
+                                    stopSelf()
+                                    return@launch
+                                }
+                                break
+                            }
+                            else -> {
+                                currentRegistered += success
+                                page++
+                            }
                         }
-                        currentRegistered += success
-                        page++
                     }
                 }
-                updateNotification("${getString(R.string.service_notification_update_content)} : $currentRegistered")
+                updateNotification(getString(R.string.service_notification_update_content, currentRegistered))
             }
         }
         return START_STICKY
@@ -145,8 +168,11 @@ class BookScanService : Service() {
         const val CHANNEL_ID = "book_scan_channel"
         const val NOTIF_ID = 42
         const val LAST_EXECUTION_TIME = "last_execution_time"
+        const val MAX_SERVER_ERROR = 3
     }
 }
+
+// TODO: DataStore https://developer.android.com/topic/libraries/architecture/datastore?hl=fr
 
 fun Context.toggleBookScanService(isRunning: Boolean, authorCount: Int, intervalMillis: Long) {
     val intent = Intent(this, BookScanService::class.java)
@@ -160,6 +186,13 @@ fun Context.toggleBookScanService(isRunning: Boolean, authorCount: Int, interval
         stopService(intent)
     }
     setBookScanServiceActive(isRunning)
+}
+
+fun Context.deactivateService() {
+    Log.i("deactivateService", "deactivate service")
+    val intent = Intent(this, BookScanService::class.java)
+    stopService(intent)
+    setBookScanServiceActive(false)
 }
 
 fun Context.isBookScanServiceActive(): Boolean {
@@ -194,7 +227,7 @@ fun Context.saveRegisteredCount(registered: Long) {
 fun Context.getServicePrefs(): ServicePrefs {
     val prefs = getSharedPreferences("service", Context.MODE_PRIVATE)
     val count = prefs.getInt("authorCount", 3)
-    val interval = prefs.getLong("intervalMillis", 3600000L) // 1 hour by default
+    val interval = prefs.getLong("intervalMillis", IntervalMode.HOURS.minValue * IntervalMode.HOURS.toMillis)
     val registered = prefs.getLong("registered", 0L)
     return ServicePrefs(count, interval, registered)
 }
