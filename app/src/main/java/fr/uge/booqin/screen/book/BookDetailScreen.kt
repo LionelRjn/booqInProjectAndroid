@@ -1,5 +1,6 @@
 package fr.uge.booqin.screen.book
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,6 +77,7 @@ fun BookDetailScreen(
                 bookResponse = book,
                 onAddToCart = {
                     viewModel.addToCart(context, bookId)
+                    Toast.makeText(context, "Added to Cart !", Toast.LENGTH_SHORT).show()
                 },
                 onLendBook = {
                     viewModel.lendBook(context, bookId, it)
