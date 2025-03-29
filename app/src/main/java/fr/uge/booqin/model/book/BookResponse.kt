@@ -1,5 +1,6 @@
 package fr.uge.booqin.model.book
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -22,7 +23,8 @@ data class BookDetails(
     val pagesCount: Int,
     val cover: String?, // encoded in Base64
     val categories: Set<CategoryDetails>,
-    val availableCopies: Int
+    val availableCopies: Int,
+    @SerialName("registeredWaitingList") val registeredInQueue: Boolean
 )
 
 @Serializable

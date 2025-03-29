@@ -146,4 +146,6 @@
     <string name="erase">Effacer</string>
     <string name="sudoku_end_message">🎉 Vous avez réussi !</string>
     <string name="sudoku_new_game">Nouvelle partie</string>
+    <string name="book_detail_notify">Notifier</string>
+    <string name="book_detail_unnotify">Ne plus notifier</string>
 </resources>

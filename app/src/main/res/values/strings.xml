@@ -149,5 +149,7 @@
     <string name="erase">Erase</string>
     <string name="sudoku_end_message">🎉 You solved it!</string>
     <string name="sudoku_new_game">New Game</string>
-    <string name="tic_tac_toe">Tic Tac Toe</string>
+    <string name="tic_tac_toe" translatable="false">Tic Tac Toe</string>
+    <string name="book_detail_notify">Notify</string>
+    <string name="book_detail_unnotify">Stop notifying</string>
 </resources>

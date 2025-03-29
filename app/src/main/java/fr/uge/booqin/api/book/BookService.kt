@@ -37,4 +37,7 @@ interface BookService {
         @Path("id") bookId: Long,
         @Body loanRequest: LoanRequest
     ): Response<Unit>
+
+    @POST("books/notify/toggle/{id}")
+    suspend fun registerQueue(@Path("id") bookId: Long) : Response<Boolean>
 }
