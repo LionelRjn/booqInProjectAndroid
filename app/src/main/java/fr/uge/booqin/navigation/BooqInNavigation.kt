@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
@@ -37,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -88,18 +89,16 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
 
     // side bar
     data object BookRegisterForm : Screen("book_form", R.string.side_bar_book_register_form, { Icon(Icons.Outlined.Create, contentDescription = stringResource(R.string.side_bar_book_register_form)) })
-    data object Login : Screen("login", R.string.side_bar_login, { Icon(painterResource(R.drawable.baseline_login_24), contentDescription = stringResource(R.string.side_bar_login)) })
-    data object Logout : Screen("logout", R.string.side_bar_logout, { Icon(painterResource(R.drawable.baseline_logout_24), contentDescription = stringResource(R.string.side_bar_logout)) })
+    data object Login : Screen("login", R.string.side_bar_login, { Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = stringResource(R.string.side_bar_login)) })
+    data object Logout : Screen("logout", R.string.side_bar_logout, { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.side_bar_logout)) })
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
-    data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
+    data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(Icons.Outlined.PhotoCamera, contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
     data object Subscriptions : Screen("subscriptions", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
-    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(painterResource(R.drawable.baseline_menu_book_24), contentDescription = stringResource(R.string.side_bar_service_settings)) })
+    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = stringResource(R.string.side_bar_service_settings)) })
     data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
     data object ToLend : Screen("to_lend", R.string.to_lend, {})
     data object Borrowed : Screen("borrowed", R.string.borrowed, {})
-    data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
-    data object Sudoku : Screen("sudoku", R.string.sudoku, {})
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {}) {
@@ -113,6 +112,8 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object BorrowingDetail : Screen("borrowings/{id}", 0, {}) {
         fun createRoute(id: Long) = "borrowings/$id"
     }
+    data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
+    data object Sudoku : Screen("sudoku", R.string.sudoku, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
