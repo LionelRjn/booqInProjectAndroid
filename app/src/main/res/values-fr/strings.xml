@@ -143,4 +143,7 @@
     <string name="service_auth_required_message">Vous devez être connecté pour utiliser ce service.</string>
     <string name="service_filter_hours">Heures</string>
     <string name="service_filter_seconds">Secondes</string>
+    <string name="erase">Effacer</string>
+    <string name="sudoku_end_message">🎉 Vous avez réussi !</string>
+    <string name="sudoku_new_game">Nouvelle partie</string>
 </resources>

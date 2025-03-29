@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -220,7 +221,7 @@ fun CollectionResultItem(collection: BookCollectionSearchResult, onCollectionCli
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Default.Collections,
+            painter = painterResource(R.drawable.baseline_collections_24),
             contentDescription = null,
             modifier = Modifier.size(64.dp)
         )

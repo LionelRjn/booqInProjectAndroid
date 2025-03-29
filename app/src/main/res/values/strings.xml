@@ -145,4 +145,9 @@
     <string name="service_auth_required_message">You must be logged in to use this service.</string>
     <string name="service_filter_hours">Hours</string>
     <string name="service_filter_seconds">Seconds</string>
+    <string name="sudoku" translatable="false">Sudoku</string>
+    <string name="erase">Erase</string>
+    <string name="sudoku_end_message">🎉 You solved it!</string>
+    <string name="sudoku_new_game">New Game</string>
+    <string name="tic_tac_toe">Tic Tac Toe</string>
 </resources>

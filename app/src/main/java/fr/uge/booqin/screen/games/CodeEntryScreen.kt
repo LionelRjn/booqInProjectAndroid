@@ -34,12 +34,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
+import fr.uge.booqin.navigation.Screen
 
 @Composable
 fun CodeEntryScreen(navController: NavHostController) {
     var code by remember { mutableStateOf("") }
     var isCodeCorrect by remember { mutableStateOf(false) }
-    val correctCode = "12345" // Todo make all game codes come from .ENV ?
+    val tictactoeCode = "12345" // Todo make all game codes come from .ENV ?
+    val sudokuCode = "54321"
 
     Column(
         modifier = Modifier
@@ -60,9 +62,16 @@ fun CodeEntryScreen(navController: NavHostController) {
             Spacer(modifier = Modifier.height(16.dp))
 
             ValidationButton {
-                isCodeCorrect = (code == correctCode)
-                if (!isCodeCorrect){
-                    code = ""
+                val route = when (code) {
+                    tictactoeCode -> Screen.TicTacToe.route
+                    sudokuCode -> Screen.Sudoku.route
+                    else -> null
+                }
+                code = ""
+                route?.let {
+                    navController.navigate(it) {
+                        popUpTo(Screen.ValidationCode.route) { inclusive = true }
+                    }
                 }
             }
         }

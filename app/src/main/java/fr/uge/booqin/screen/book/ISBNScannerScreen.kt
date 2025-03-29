@@ -91,7 +91,7 @@ fun ISBNScannerScreen(
             val book = (bookIdResponse as ApiResponse.Success<BookPageID>).data
             cameraClosed = true
             LaunchedEffect(Unit) {
-                navController.navigate("book_detail/${book.id}") {
+                navController.navigate(Screen.BookDetail.createRoute(book.id)) {
                     popUpTo(Screen.Scanner.route) { inclusive = true }
                 }
                 viewModel.resetBookIdResponse()
