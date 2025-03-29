@@ -86,4 +86,6 @@ object RetrofitClient {
     val borrowingService : BorrowingService by lazy { retrofit.create(BorrowingService::class.java)}
     val loanableBookService: LoanableBookService by lazy { retrofit.create(LoanableBookService::class.java) }
     val collectionService: CollectionService by lazy { retrofit.create(CollectionService::class.java) }
+    val bookCollectionCommentService: BookCollectionCommentService by lazy { retrofit.create(BookCollectionCommentService::class.java) }
+    val bookCommentService: BookCommentService by lazy { retrofit.create(BookCommentService::class.java) }
 }
