@@ -5,13 +5,20 @@ import fr.uge.booqin.api.book.BookService
 import fr.uge.booqin.api.book.LoanableBookService
 import fr.uge.booqin.api.cart.CartService
 import fr.uge.booqin.api.cart.PaymentService
+import fr.uge.booqin.api.collection.CollectionService
 import fr.uge.booqin.api.collection.SmartCollectionService
+import fr.uge.booqin.api.comment.BookCollectionCommentService
+import fr.uge.booqin.api.comment.BookCommentService
 import fr.uge.booqin.api.loan.BorrowingService
 import fr.uge.booqin.api.loan.ShippingLabelService
 import fr.uge.booqin.api.follow.SubscribeService
 import fr.uge.booqin.api.search.SearchService
 import fr.uge.booqin.api.user.PersistentCookieJar
 import fr.uge.booqin.api.user.UserApiService
+import fr.uge.booqin.api.vote.BookCollectionCommentVoteService
+import fr.uge.booqin.api.vote.BookCollectionVoteService
+import fr.uge.booqin.api.vote.BookCommentVoteService
+import fr.uge.booqin.api.vote.BookVoteService
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -78,4 +85,5 @@ object RetrofitClient {
     val shippingLabelService : ShippingLabelService by lazy { retrofit.create(ShippingLabelService::class.java)}
     val borrowingService : BorrowingService by lazy { retrofit.create(BorrowingService::class.java)}
     val loanableBookService: LoanableBookService by lazy { retrofit.create(LoanableBookService::class.java) }
+    val collectionService: CollectionService by lazy { retrofit.create(CollectionService::class.java) }
 }
