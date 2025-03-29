@@ -159,7 +159,7 @@ fun SmartCollectionForm(onSubmit: (SmartCollectionCriteria) -> Unit) {
         }
         item {
             Button(
-
+                enabled = isFormValid(title, authorName, publisher, category, publishedBefore, publishedAfter),
                 onClick = {
                     val criteria = SmartCollectionCriteria(
                         collectionName = collectionName,
@@ -172,7 +172,7 @@ fun SmartCollectionForm(onSubmit: (SmartCollectionCriteria) -> Unit) {
                     )
                     onSubmit(criteria)
                 },
-                modifier = Modifier.fillMaxWidth().clickable { isFormValid(title, authorName, publisher, category, publishedBefore, publishedAfter)}
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.smartcollection_submit))
             }

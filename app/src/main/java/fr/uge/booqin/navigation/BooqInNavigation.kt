@@ -138,7 +138,7 @@ fun App() {
         if (unauthorized && currentRoute?.destination?.route != Screen.Login.route) {
             GlobalAuthState.reset()
             navController.navigate(Screen.Login.route) {
-                popUpTo(Screen.Login.route) { inclusive = true }
+                popUpTo(Screen.Home.route) { inclusive = false }
             }
         }
     }
