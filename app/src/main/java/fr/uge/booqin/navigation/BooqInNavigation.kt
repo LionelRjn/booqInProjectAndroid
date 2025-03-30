@@ -67,6 +67,7 @@ import fr.uge.booqin.screen.games.SudokuScreen
 import fr.uge.booqin.screen.games.TicTacToeScreen
 import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
+import fr.uge.booqin.screen.notification.NotificationScreen
 import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.screen.service.ServiceSettingsScreen
 import fr.uge.booqin.screen.user.LoginScreen
@@ -116,6 +117,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     }
     data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
     data object Sudoku : Screen("sudoku", R.string.sudoku, {})
+    data object Simon : Screen("simon", R.string.simon, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -295,7 +297,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.Home.route) { ScreenContent("Accueil") }
 
         composable(Screen.Search.route) { SearchScreen(navController) }
-        composable(Screen.Notifications.route) { /*NotificationScreen()*/ SimonScreen() }
+        composable(Screen.Notifications.route) { NotificationScreen() /*SimonScreen()*/ }
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
@@ -341,6 +343,7 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.TicTacToe.route) { TicTacToeScreen(navController) }
         composable(Screen.Sudoku.route) { SudokuScreen(navController) }
+        composable(Screen.Simon.route) { SimonScreen() }
     }
 }
 

@@ -9,16 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-// NotificationViewModel.kt
 class NotificationViewModel : ViewModel() {
     private val repository = NotificationRepository()
     
     private val _notifications = MutableStateFlow<ApiResponse<List<NotificationDTO>>>(ApiResponse.Loading)
     val notifications: StateFlow<ApiResponse<List<NotificationDTO>>> = _notifications
 
-    init {
-        loadNotifications()
-    }
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing
 
     fun loadNotifications() {
         viewModelScope.launch {
@@ -31,7 +29,7 @@ class NotificationViewModel : ViewModel() {
         viewModelScope.launch {
             when (repository.deleteNotification(id)) {
                 is ApiResponse.Success<*> -> loadNotifications()
-                else -> {} // Gérer l'erreur si besoin
+                else -> {}
             }
         }
     }
@@ -40,8 +38,16 @@ class NotificationViewModel : ViewModel() {
         viewModelScope.launch {
             when (repository.deleteAllNotifications()) {
                 is ApiResponse.Success<*> -> loadNotifications()
-                else -> {} // Gérer l'erreur si besoin
+                else -> {}
             }
+        }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            _notifications.value = repository.getNotifications()
+            _isRefreshing.value = false
         }
     }
 }
