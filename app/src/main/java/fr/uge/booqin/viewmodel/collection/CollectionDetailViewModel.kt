@@ -54,6 +54,7 @@ class CollectionDetailViewModel(
         viewModelScope.launch {
             _collectionDetails.value = ApiResponse.Loading
             _collectionDetails.value = collectionRepository.getCollection(context, collectionId)
+            _commentReplies.value = emptyMap()
         }
     }
 

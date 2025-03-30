@@ -159,4 +159,32 @@
     <string name="reply">Répondre</string>
     <string name="write_reply">Écrire une réponse...</string>
     <string name="send_reply">Envoyer la réponse</string>
+
+    <string name="just_now">À l\'instant</string>
+    <string name="unknown_time">Date inconnue</string>
+
+    <plurals name="minutes_ago">
+        <item quantity="one">Il y a 1 minute</item>
+        <item quantity="other">Il y a %d minutes</item>
+    </plurals>
+
+    <plurals name="hours_ago">
+        <item quantity="one">Il y a 1 heure</item>
+        <item quantity="other">Il y a %d heures</item>
+    </plurals>
+
+    <plurals name="days_ago">
+        <item quantity="one">Il y a 1 jour</item>
+        <item quantity="other">Il y a %d jours</item>
+    </plurals>
+
+    <plurals name="months_ago">
+        <item quantity="one">Il y a 1 mois</item>
+        <item quantity="other">Il y a %d mois</item>
+    </plurals>
+
+    <plurals name="years_ago">
+        <item quantity="one">Il y a 1 an</item>
+        <item quantity="other">Il y a %d ans</item>
+    </plurals>
 </resources>

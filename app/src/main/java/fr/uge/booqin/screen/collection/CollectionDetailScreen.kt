@@ -31,6 +31,7 @@ import fr.uge.booqin.model.comment.CommentRepliesDTO
 import fr.uge.booqin.model.vote.VoteResponseDTO
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
+import fr.uge.booqin.utils.comment.TimeUtils
 import fr.uge.booqin.viewmodel.collection.CollectionDetailViewModel
 
 @Composable
@@ -517,7 +518,7 @@ fun CommentSection(
                     onClick = { onGetReplies(comment.id) },
                     modifier = Modifier.padding(start = 16.dp)
                 ) {
-                    Text("${comment.repliesCount} réponses")
+                    Text("${comment.repliesCount} replies")
                 }
             }
 
@@ -536,6 +537,11 @@ fun CommentItem(
 ) {
     var showReplyField by remember { mutableStateOf(false) }
     var replyText by remember { mutableStateOf("") }
+
+    val context = LocalContext.current
+    val timeAgo = remember(comment.createdAt) {
+        TimeUtils.formatTimeAgo(comment.createdAt, context)
+    }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
@@ -566,7 +572,7 @@ fun CommentItem(
             )
 
             Text(
-                text = comment.createdAt,
+                text = timeAgo,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
