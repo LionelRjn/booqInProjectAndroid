@@ -162,6 +162,22 @@
     <string name="write_reply">Écrire une réponse...</string>
     <string name="send_reply">Envoyer la réponse</string>
 
+    <string name="add_collection">Ajouter une collection</string>
+    <string name="all_tab">Toutes</string>
+    <string name="public_tab">Publiques</string>
+    <string name="private_tab">Privées</string>
+    <string name="my_collections_section">Mes Collections</string>
+    <string name="followed_collections_section">Collections Suivies</string>
+    <string name="liked_collection_section">Collection Favorite</string>
+    <string name="followed_badge">Suivie</string>
+    <string name="liked_badge">Favorite</string>
+    <string name="no_description">Pas de description</string>
+    <string name="public_collection">Publique</string>
+    <string name="private_collection">Privée</string>
+    <string name="edit_collection">Modifier la collection</string>
+    <string name="create_collection_title">Créer une collection</string>
+    <string name="edit_collection_title">Modifier la collection</string>
+
     <string name="just_now">À l\'instant</string>
     <string name="unknown_time">Date inconnue</string>
 

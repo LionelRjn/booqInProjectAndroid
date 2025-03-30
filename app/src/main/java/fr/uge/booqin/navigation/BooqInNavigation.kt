@@ -123,8 +123,9 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Sudoku : Screen("sudoku", R.string.sudoku, {})
     data object Simon : Screen("simon", R.string.simon, {})
 
-    data object CollectionDetail : Screen("collection_detail/{id}", 0, {}) {
-        fun createRoute(id: Long) = "collection_detail/$id"
+    data object CollectionDetail : Screen("collection_detail/{id}?isFollowed={isFollowed}", 0, {}) {
+        fun createRoute(id: Long, isFollowed: Boolean = false) =
+            "collection_detail/$id?isFollowed=$isFollowed"
     }
 
     companion object {
@@ -352,12 +353,19 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.MyCollections.route) { MyCollectionsScreen(navController) }
         composable(
             Screen.CollectionDetail.route,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.LongType
+                },
+                navArgument("isFollowed") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                }
+            )
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id")
-            id?.let {
-                CollectionDetailScreen(navController, id)
-            }
+            val id = backStackEntry.arguments?.getLong("id") ?: 0L
+            val isFollowed = backStackEntry.arguments?.getBoolean("isFollowed") ?: false
+            CollectionDetailScreen(navController, id, isFollowed)
         }
     }
 }

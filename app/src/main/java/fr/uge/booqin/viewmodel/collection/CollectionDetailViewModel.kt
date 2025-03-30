@@ -50,10 +50,14 @@ class CollectionDetailViewModel(
     private val _removeCommentResult = MutableStateFlow<ApiResponse<Unit>?>(null)
     val removeCommentResult: StateFlow<ApiResponse<Unit>?> = _removeCommentResult
 
-    fun fetchCollectionDetails(context: Context, collectionId: Long) {
+    fun fetchCollectionDetails(context: Context, collectionId: Long, isFollowed: Boolean = false) {
         viewModelScope.launch {
             _collectionDetails.value = ApiResponse.Loading
-            _collectionDetails.value = collectionRepository.getCollection(context, collectionId)
+            _collectionDetails.value = if (isFollowed) {
+                collectionRepository.getFollowedCollection(context, collectionId)
+            } else {
+                collectionRepository.getCollection(context, collectionId)
+            }
             _commentReplies.value = emptyMap()
         }
     }

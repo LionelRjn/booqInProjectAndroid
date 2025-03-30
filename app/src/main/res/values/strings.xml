@@ -168,6 +168,22 @@
     <string name="write_reply">Write a reply...</string>
     <string name="send_reply">Send reply</string>
 
+    <string name="add_collection" translatable="false">Add Collection</string>
+    <string name="all_tab" translatable="false">All</string>
+    <string name="public_tab" translatable="false">Public</string>
+    <string name="private_tab" translatable="false">Private</string>
+    <string name="my_collections_section" translatable="false">My Collections</string>
+    <string name="followed_collections_section" translatable="false">Followed Collections</string>
+    <string name="liked_collection_section" translatable="false">Favorite Collection</string>
+    <string name="followed_badge" translatable="false">Followed</string>
+    <string name="liked_badge" translatable="false">Favorite</string>
+    <string name="no_description" translatable="false">No description</string>
+    <string name="public_collection" translatable="false">Public</string>
+    <string name="private_collection" translatable="false">Private</string>
+    <string name="edit_collection" translatable="false">Edit Collection</string>
+    <string name="create_collection_title" translatable="false">Create Collection</string>
+    <string name="edit_collection_title" translatable="false">Edit Collection</string>
+
     <string name="just_now">Just now</string>
     <string name="unknown_time">Unknown time</string>
 

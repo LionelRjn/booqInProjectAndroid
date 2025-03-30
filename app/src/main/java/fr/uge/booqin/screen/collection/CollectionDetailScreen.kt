@@ -38,6 +38,7 @@ import fr.uge.booqin.viewmodel.collection.CollectionDetailViewModel
 fun CollectionDetailScreen(
     navController: NavController,
     collectionId: Long,
+    isFollowed: Boolean,
     viewModel: CollectionDetailViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -51,7 +52,7 @@ fun CollectionDetailScreen(
     val commentReplies by viewModel.commentReplies.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.fetchCollectionDetails(context, collectionId)
+        viewModel.fetchCollectionDetails(context, collectionId, isFollowed)
     }
 
     LaunchedEffect(deleteResult) {

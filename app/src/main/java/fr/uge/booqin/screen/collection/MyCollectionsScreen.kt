@@ -1,7 +1,9 @@
 package fr.uge.booqin.screen.collection
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +51,7 @@ import androidx.navigation.NavController
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.collection.CollectionDetailsInMyCollectionsDTO
+import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.viewmodel.collection.MyCollectionsViewModel
 
@@ -57,44 +60,14 @@ fun MyCollectionsScreen(navController: NavController) {
     val viewModel: MyCollectionsViewModel = viewModel()
     val context = LocalContext.current
     val collectionsState by viewModel.collectionsState.collectAsState()
-    val createCollectionState by viewModel.createCollectionState.collectAsState()
-    val deleteCollectionState by viewModel.deleteCollectionState.collectAsState()
-    val updateCollectionState by viewModel.updateCollectionState.collectAsState()
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
     var currentCollectionToEdit by remember { mutableStateOf<CollectionDetailsInMyCollectionsDTO?>(null) }
     var activeTab by remember { mutableStateOf("all") }
 
-    var newCollectionTitle by remember { mutableStateOf("") }
-    var newCollectionDescription by remember { mutableStateOf("") }
-    var newCollectionVisibility by remember { mutableStateOf(true) }
-
     LaunchedEffect(Unit) {
         viewModel.fetchCollections(context)
-    }
-
-    LaunchedEffect(createCollectionState) {
-        if (createCollectionState is ApiResponse.Success) {
-            showCreateDialog = false
-            newCollectionTitle = ""
-            newCollectionDescription = ""
-            viewModel.resetCreateCollectionState()
-        }
-    }
-
-    LaunchedEffect(updateCollectionState) {
-        if (updateCollectionState is ApiResponse.Success) {
-            showEditDialog = false
-            currentCollectionToEdit = null
-            viewModel.resetUpdateCollectionState()
-        }
-    }
-
-    LaunchedEffect(deleteCollectionState) {
-        if (deleteCollectionState is ApiResponse.Success) {
-            viewModel.resetDeleteCollectionState()
-        }
     }
 
     Scaffold(
@@ -103,7 +76,7 @@ fun MyCollectionsScreen(navController: NavController) {
                 onClick = { showCreateDialog = true },
                 modifier = Modifier.padding(16.dp)
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add collection")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_collection))
             }
         }
     ) { innerPadding ->
@@ -122,51 +95,131 @@ fun MyCollectionsScreen(navController: NavController) {
                 Tab(
                     selected = activeTab == "all",
                     onClick = { activeTab = "all" },
-                    text = { Text("Toutes") }
+                    text = { Text(stringResource(R.string.all_tab)) }
                 )
                 Tab(
                     selected = activeTab == "public",
                     onClick = { activeTab = "public" },
-                    text = { Text("Publiques") }
+                    text = { Text(stringResource(R.string.public_tab)) }
                 )
                 Tab(
                     selected = activeTab == "private",
                     onClick = { activeTab = "private" },
-                    text = { Text("Privées") }
+                    text = { Text(stringResource(R.string.private_tab)) }
                 )
             }
 
             ApiResponseHandler(
                 response = collectionsState,
                 onSuccess = { collectionsResponse ->
-                    val collectionsToShow = when (activeTab) {
-                        "all" -> collectionsResponse.collections
-                        "public" -> collectionsResponse.collections.filter { it.visible }
-                        else -> collectionsResponse.collections.filter { !it.visible }
-                    }
-
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp)
                     ) {
-                        items(collectionsToShow) { collection ->
-                            CollectionItem(
-                                collection = collection,
-                                onEditClick = {
-                                    currentCollectionToEdit = collection
-                                    showEditDialog = true
-                                },
-                                onDeleteClick = {
-                                    collection.id?.let { id ->
-                                        viewModel.deleteCollection(context, id)
-                                    }
-                                },
-                                onClick = {
-                                    collection.id?.let { id ->
-                                        navController.navigate("collection_detail/$id")
-                                    }
+                        // Mes collections
+                        if (collectionsResponse.collections.any {
+                                activeTab == "all" ||
+                                        (activeTab == "public" && it.visible) ||
+                                        (activeTab == "private" && !it.visible)
+                            }) {
+                            item {
+                                Text(
+                                    text = stringResource(R.string.my_collections_section),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+                            items(collectionsResponse.collections.filter {
+                                when (activeTab) {
+                                    "all" -> true
+                                    "public" -> it.visible
+                                    else -> !it.visible
                                 }
-                            )
+                            }) { collection ->
+                                CollectionItem(
+                                    collection = collection,
+                                    type = CollectionType.OWNED,
+                                    onEditClick = {
+                                        currentCollectionToEdit = collection
+                                        showEditDialog = true
+                                    },
+                                    onDeleteClick = {
+                                        collection.id?.let { id ->
+                                            viewModel.deleteCollection(context, id)
+                                        }
+                                    },
+                                    onClick = {
+                                        collection.id?.let { id ->
+                                            //navController.navigate("collection_detail/$id?isFollowed=false")
+                                            navController.navigate(Screen.CollectionDetail.createRoute(id))
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
+                        // Collections suivies
+                        if (collectionsResponse.userFollowedCollections.any {
+                                activeTab == "all" ||
+                                        (activeTab == "public" && it.visible) ||
+                                        (activeTab == "private" && !it.visible)
+                            }) {
+                            item {
+                                Text(
+                                    text = stringResource(R.string.followed_collections_section),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+                            items(collectionsResponse.userFollowedCollections.filter {
+                                when (activeTab) {
+                                    "all" -> true
+                                    "public" -> it.visible
+                                    else -> !it.visible
+                                }
+                            }) { collection ->
+                                CollectionItem(
+                                    collection = collection,
+                                    type = CollectionType.FOLLOWED,
+                                    onEditClick = null,
+                                    onDeleteClick = null,
+                                    onClick = {
+                                        collection.id?.let { id ->
+                                            //navController.navigate("collection_detail/$id?isFollowed=true")
+                                            navController.navigate(Screen.CollectionDetail.createRoute(id, isFollowed = true))
+                                        }
+                                    }
+                                )
+                            }
+                        }
+
+                        // Collection Liked
+                        collectionsResponse.likedCollection?.let { likedCollection ->
+                            if (activeTab == "all" ||
+                                (activeTab == "public" && likedCollection.visible) ||
+                                (activeTab == "private" && !likedCollection.visible)) {
+                                item {
+                                    Text(
+                                        text = stringResource(R.string.liked_collection_section),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        modifier = Modifier.padding(vertical = 8.dp)
+                                    )
+                                }
+                                item {
+                                    CollectionItem(
+                                        collection = likedCollection,
+                                        type = CollectionType.LIKED,
+                                        onEditClick = null,
+                                        onDeleteClick = null,
+                                        onClick = {
+                                            likedCollection.id?.let { id ->
+                                                //navController.navigate("collection_detail/$id?isFollowed=false")
+                                                navController.navigate(Screen.CollectionDetail.createRoute(id))
+                                            }
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -176,7 +229,7 @@ fun MyCollectionsScreen(navController: NavController) {
 
     if (showCreateDialog) {
         CollectionFormDialog(
-            title = "Créer une collection",
+            title = stringResource(R.string.create_collection_title),
             initialTitle = "",
             initialDescription = "",
             initialVisibility = true,
@@ -188,23 +241,17 @@ fun MyCollectionsScreen(navController: NavController) {
     }
 
     currentCollectionToEdit?.let { collection ->
-        if (showEditDialog) {
-
-            if (collection.id == null) {
-                showEditDialog = false
-                return@let
-            }
-
+        if (showEditDialog && collection.id != null) {
             CollectionFormDialog(
-                title = "Modifier la collection",
+                title = stringResource(R.string.edit_collection_title),
                 initialTitle = collection.title,
-                initialDescription = collection.description?: "",
+                initialDescription = collection.description ?: "",
                 initialVisibility = collection.visible,
                 onDismiss = { showEditDialog = false },
                 onSubmit = { title, description, visible ->
                     viewModel.updateCollection(
                         context,
-                        collection.id!!,
+                        collection.id,
                         title,
                         description,
                         visible
@@ -215,24 +262,23 @@ fun MyCollectionsScreen(navController: NavController) {
     }
 }
 
+enum class CollectionType { OWNED, FOLLOWED, LIKED }
+
 @Composable
 fun CollectionItem(
     collection: CollectionDetailsInMyCollectionsDTO,
-    onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit,
+    type: CollectionType,
+    onEditClick: (() -> Unit)?,
+    onDeleteClick: (() -> Unit)?,
     onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
+            .clickable(onClick = onClick)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(16.dp)
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -241,26 +287,68 @@ fun CollectionItem(
                     text = collection.title,
                     style = MaterialTheme.typography.titleMedium
                 )
-                Row {
-                    IconButton(onClick = onEditClick) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit")
-                    }
-                    IconButton(onClick = onDeleteClick) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
+
+                when (type) {
+                    CollectionType.FOLLOWED -> Badge(text = stringResource(R.string.followed_badge))
+                    CollectionType.LIKED -> Badge(text = stringResource(R.string.liked_badge))
+                    else -> {}
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = collection.description ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                    Text(
+                        text = if (collection.visible) stringResource(R.string.public_collection)
+                        else stringResource(R.string.private_collection),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+
+                if (type == CollectionType.OWNED) {
+                    Row {
+                        IconButton(onClick = { onEditClick?.invoke() }) {
+                            Icon(
+                                Icons.Filled.Edit,
+                                contentDescription = stringResource(R.string.edit_collection)
+                            )
+                        }
+                        IconButton(onClick = { onDeleteClick?.invoke() }) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription = stringResource(R.string.delete_collection)
+                            )
+                        }
                     }
                 }
             }
-            Text(
-                text = collection.description ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            Text(
-                text = if (collection.visible) "Publique" else "Privée",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp)
-            )
         }
+    }
+}
+
+@Composable
+fun Badge(text: String) {
+    Box(
+        modifier = Modifier
+            .background(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.small
+            )
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     }
 }
 
