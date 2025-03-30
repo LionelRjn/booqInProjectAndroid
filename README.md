@@ -13,16 +13,6 @@ java -cp h2-{version}.jar org.h2.tools.Server -ifNotExists &
 
 Remplacer le `{version}` par la version téléchargée de H2.
 
-- Télécharger le serveur web
-
-https://gitlab.com/Scoutman/booqin-mokeddem
-
-- Compiler le projet avec maven
-```shell
-cd booqin-mokeddem
-mvn clean package
-```
-
 - Lancer le serveur web (par défaut sur le port 8080)
 
 ️⚠️ N'oubliez pas d'inclure le fichier **.env** (contenant les variables d'environnement) dans le même répertoire que le jar du serveur web
