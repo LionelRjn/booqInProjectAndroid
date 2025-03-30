@@ -88,4 +88,8 @@ object RetrofitClient {
     val collectionService: CollectionService by lazy { retrofit.create(CollectionService::class.java) }
     val bookCollectionCommentService: BookCollectionCommentService by lazy { retrofit.create(BookCollectionCommentService::class.java) }
     val bookCommentService: BookCommentService by lazy { retrofit.create(BookCommentService::class.java) }
+    val bookCollectionCommentVoteService: BookCollectionCommentVoteService by lazy { retrofit.create(BookCollectionCommentVoteService::class.java) }
+    val bookCollectionVoteService: BookCollectionVoteService by lazy { retrofit.create(BookCollectionVoteService::class.java) }
+    val bookCommentVoteService: BookCommentVoteService by lazy { retrofit.create(BookCommentVoteService::class.java) }
+    val bookVoteService: BookVoteService by lazy { retrofit.create(BookVoteService::class.java) }
 }
