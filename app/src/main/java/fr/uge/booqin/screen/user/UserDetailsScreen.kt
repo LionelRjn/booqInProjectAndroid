@@ -170,7 +170,7 @@ private fun CollectionCardItem(collection: CollectionDTO, navController: NavCont
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        onClick = { navController.navigate("collection/${collection.id}") },
+        onClick = { navController.navigate("collection_detail/${collection.id}") },
         elevation = CardDefaults.cardElevation(2.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
