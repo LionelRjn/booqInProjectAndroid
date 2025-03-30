@@ -66,6 +66,7 @@ import fr.uge.booqin.screen.collection.MyCollectionsScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
 import fr.uge.booqin.screen.follow.SubscriptionsScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
+import fr.uge.booqin.screen.games.DodgeGame
 import fr.uge.booqin.screen.games.SudokuScreen
 import fr.uge.booqin.screen.games.TicTacToeScreen
 import fr.uge.booqin.screen.loan.BorrowingDetailScreen
@@ -122,6 +123,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
     data object Sudoku : Screen("sudoku", R.string.sudoku, {})
     data object Simon : Screen("simon", R.string.simon, {})
+    data object DodgeGame : Screen("dodge", R.string.simon, {})
 
     data object CollectionDetail : Screen("collection_detail/{id}?isFollowed={isFollowed}", 0, {}) {
         fun createRoute(id: Long, isFollowed: Boolean = false) =
@@ -349,6 +351,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.TicTacToe.route) { TicTacToeScreen(navController) }
         composable(Screen.Sudoku.route) { SudokuScreen(navController) }
         composable(Screen.Simon.route) { SimonScreen() }
+        composable(Screen.DodgeGame.route) { DodgeGame() }
 
         composable(Screen.MyCollections.route) { MyCollectionsScreen(navController) }
         composable(

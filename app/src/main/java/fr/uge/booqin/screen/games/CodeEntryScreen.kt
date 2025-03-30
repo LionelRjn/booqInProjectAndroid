@@ -37,6 +37,7 @@ fun CodeEntryScreen(navController: NavHostController) {
     val tictactoeCode = "12345" // Todo make all game codes come from .ENV ?
     val sudokuCode = "54321"
     val simonCode = "11111"
+    val dodgeGameCode = "22222"
 
     Column(
         modifier = Modifier
@@ -61,6 +62,7 @@ fun CodeEntryScreen(navController: NavHostController) {
                     tictactoeCode -> Screen.TicTacToe.route
                     sudokuCode -> Screen.Sudoku.route
                     simonCode -> Screen.Simon.route
+                    dodgeGameCode -> Screen.DodgeGame.route
                     else -> null
                 }
                 code = ""
