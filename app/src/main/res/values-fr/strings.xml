@@ -85,7 +85,7 @@
     <string name="service_author_count_slider">Nombre d’auteurs à traiter : %1$d</string>
     <string name="service_interval_text">Intervalle entre exécutions</string>
     <string name="service_parameters_change">⚠️ Redémarrez le service pour appliquer les modifications</string>
-    <string name="service_card_infos">Le serveur enregistre automatiquement des livres une fois par jour. Si vous souhaitez contribuer à cet enrichissement de manière automatique, vous pouvez activer ce service. Il interrogera l\'API de Google Books avec des auteurs choisis aléatoirement depuis un fichier local, et enverra les résultats au serveur.</string>
+    <string name="service_card_infos">Le serveur enregistre automatiquement des livres une fois par jour. Si vous souhaitez contribuer à cet enrichissement de manière automatique, vous pouvez activer ce service. Il interrogera l\'API de Google Books avec des auteurs choisis aléatoirement depuis un fichier local, et enverra les résultats au serveur. Si votre téléphone redémarre et que le service était actif, il redémarrera également automatiquement.</string>
     <string name="service_card_about">À propos du service</string>
     <string name="service_channel_name">Service de scan de livres</string>
     <string name="service_channel_description">Canal utilisé pour le service de scan Google Books</string>
@@ -148,6 +148,8 @@
     <string name="sudoku_new_game">Nouvelle partie</string>
     <string name="book_detail_notify">Notifier</string>
     <string name="book_detail_unnotify">Ne plus notifier</string>
+    <string name="subscribe">S\'abonner</string>
+    <string name="unsubscribe">Se désabonner</string>
 
     <string name="collection_books">Livres de la collection</string>
     <string name="delete_collection">Supprimer la collection</string>

@@ -11,28 +11,61 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
-import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.notification.NotificationDTO
+import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.viewmodel.notification.NotificationViewModel
-import fr.uge.booqin.viewmodel.user.CenterLoading
-import fr.uge.booqin.viewmodel.user.ErrorMessage
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationScreen(viewModel: NotificationViewModel = viewModel()) {
     val notificationState by viewModel.notifications.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val state = rememberPullToRefreshState()
 
+    LaunchedEffect(Unit) {
+        viewModel.loadNotifications()
+    }
+
+    ApiResponseHandler(
+        response = notificationState,
+        onSuccess = { notifications ->
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                state = state,
+                onRefresh = { viewModel.refresh() }
+            ) {
+                NotificationList(
+                    notifications = notifications,
+                    onDeleteAll = { viewModel.deleteAllNotifications() },
+                    onDelete = { viewModel.deleteNotification(it) }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun NotificationList(
+    notifications: List<NotificationDTO>,
+    onDeleteAll: () -> Unit,
+    onDelete: (Long) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -47,40 +80,24 @@ fun NotificationScreen(viewModel: NotificationViewModel = viewModel()) {
             )
 
             Button(
-                onClick = { viewModel.deleteAllNotifications() },
-                enabled = notificationState is ApiResponse.Success &&
-                        (notificationState as ApiResponse.Success).data.isNotEmpty()
+                onClick = { onDeleteAll() },
+                enabled = notifications.isNotEmpty()
             ) {
                 Text("Clear All")
             }
         }
 
-        when (notificationState) {
-            is ApiResponse.Loading -> CenterLoading()
-            is ApiResponse.Success -> NotificationList(
-                notifications = (notificationState as ApiResponse.Success).data,
-                onDelete = { viewModel.deleteNotification(it) }
-            )
-            is ApiResponse.Error<*> -> ErrorMessage((notificationState as ApiResponse.Error<*>).message)
-            else -> {}
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(notifications) { notification ->
+                NotificationItem(
+                    notification = notification,
+                    onDelete = { onDelete(notification.id) }
+                )
+                HorizontalDivider()
+            }
         }
     }
-}
 
-@Composable
-private fun NotificationList(
-    notifications: List<NotificationDTO>,
-    onDelete: (Long) -> Unit
-) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(notifications) { notification ->
-            NotificationItem(
-                notification = notification,
-                onDelete = { onDelete(notification.id) }
-            )
-            Divider()
-        }
-    }
 }
 
 @Composable

@@ -9,7 +9,6 @@ import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
-import fr.uge.booqin.model.user.UserProfileUiState
 import fr.uge.booqin.repository.book.BookRepository
 import fr.uge.booqin.repository.cart.CartRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,11 +58,15 @@ class BookDetailViewModel : ViewModel() {
 
     fun toggleFollow(context: Context, bookId: Long) {
         viewModelScope.launch {
-            when (val result = bookRepository.toggleFollow(bookId)) {
-
-                is ApiResponse.Success -> fetchBookById(context, bookId)
-                is ApiResponse.Error<*> -> _bookResponse.value = ApiResponseGenericError(result.message)
-                else -> {}
+            val response = bookRepository.toggleFollow(context, bookId)
+            if (response is ApiResponse.Success) {
+                // Update the bookResponse to reflect new following status instead of fetching the book details
+                (_bookResponse.value as? ApiResponse.Success)?.data?.let { currentBook ->
+                    val updatedBook = currentBook.copy(
+                        isFollowing = !currentBook.isFollowing,
+                    )
+                    _bookResponse.value = ApiResponse.Success(updatedBook)
+                }
             }
         }
     }

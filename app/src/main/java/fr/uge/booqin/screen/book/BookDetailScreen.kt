@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,6 +57,7 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
+import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.utils.action.ActionButton
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
@@ -118,13 +121,13 @@ fun BookDetailScreen(
 @Composable
 fun BookDetailContent(
     bookResponse: BookResponse,
-    onAddToCart: (Long) -> Unit,
+    onAddToCart: () -> Unit,
     onLendBook: (Int) -> Unit,
-    onFollowClick: () -> Unit = {},
-    onRegisterQueue: (Long) -> Unit = {},
+    onFollowClick: () -> Unit,
+    onRegisterQueue: () -> Unit,
 ) {
     val book = bookResponse.book
-    LazyColumn(
+    LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached (see log)
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
@@ -189,23 +192,28 @@ fun BookDetailContent(
             CategoryChips(categories = book.categories)
         }
 
-        item {
-            if (bookResponse.followText != "No Button") {
-                Column {
-                    Spacer(Modifier.height(16.dp))
-                    FollowButton(
-                        isFollowing = bookResponse.isFollowing,
-                        onClick = onFollowClick
-                    )
-                }
-            }
-        }
-
         if (RetrofitClient.isAuthenticated()) {
+            item {
+                val (text, icon) =
+                    if (bookResponse.isFollowing)
+                        stringResource(R.string.unsubscribe) to Icons.Default.PersonRemove
+                    else
+                        stringResource(R.string.subscribe) to Icons.Default.PersonAdd
+                ActionButton(
+                    onClick = { onFollowClick() },
+                    icon = icon,
+                    text = text,
+                    contentDescription = text,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                )
+            }
+
             item {
                 if (bookResponse.book.availableCopies > 0) {
                         ActionButton(
-                            onClick = { onAddToCart(book.id) },
+                            onClick = { onAddToCart() },
                             icon = Icons.Default.ShoppingCart,
                             text = stringResource(R.string.book_detail_add_to_cart),
                             contentDescription = stringResource(R.string.book_detail_add_to_cart),
@@ -220,7 +228,7 @@ fun BookDetailContent(
                         else
                             stringResource(R.string.book_detail_notify) to Icons.Default.Notifications
                     ActionButton(
-                        onClick = { onRegisterQueue(book.id) },
+                        onClick = { onRegisterQueue() },
                         icon = icon,
                         text = text,
                         contentDescription = text,
@@ -242,22 +250,6 @@ fun BookDetailContent(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FollowButton(isFollowing: Boolean, onClick: () -> Unit) {
-    val buttonText = if (isFollowing) "Se désabonner" else "S'abonner"
-
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(0.6f),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = if (isFollowing) MaterialTheme.colorScheme.errorContainer
-            else MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
-        Text(buttonText, style = MaterialTheme.typography.labelLarge)
     }
 }
 

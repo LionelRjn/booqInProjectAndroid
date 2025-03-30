@@ -10,8 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import fr.uge.booqin.screen.book.Screen
-import fr.uge.booqin.screen.book.currentRoute
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {

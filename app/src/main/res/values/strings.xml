@@ -87,7 +87,7 @@
     <string name="service_author_count_slider">Number of authors to be processed : %1$d</string>
     <string name="service_interval_text">Interval between executions</string>
     <string name="service_parameters_change">⚠️ Restart the service to apply the changes</string>
-    <string name="service_card_infos">The server automatically registers books once a day. If you wish to contribute to this automatic enrichment, you can activate this service. It will query the Google Books API with authors randomly selected from a local file, and send the results to the server.</string>
+    <string name="service_card_infos">The server automatically registers books once a day. If you wish to contribute to this automatic enrichment, you can activate this service. It will query the Google Books API with authors randomly selected from a local file, and send the results to the server. If your phone restarts and the service was active, it will automatically restart as well.</string>
     <string name="service_card_about">About the service</string>
     <string name="service_channel_name">Book scanning service</string>
     <string name="service_channel_description">Channel used for Google Books scanning service</string>
@@ -152,6 +152,9 @@
     <string name="tic_tac_toe" translatable="false">Tic Tac Toe</string>
     <string name="book_detail_notify">Notify</string>
     <string name="book_detail_unnotify">Stop notifying</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="unsubscribe">Unsubscribe</string>
+    <string name="simon" translatable="false">Simon</string>
 
     <string name="collection_books">Collection Books</string>
     <string name="delete_collection">Delete collection</string>

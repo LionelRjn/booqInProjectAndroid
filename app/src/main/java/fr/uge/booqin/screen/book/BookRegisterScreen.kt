@@ -62,6 +62,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.book.BookPageID
+import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.viewmodel.book.BookRegisterFormViewModel
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalPermissionsApi::class)

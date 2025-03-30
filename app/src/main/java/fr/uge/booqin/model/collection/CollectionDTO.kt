@@ -7,7 +7,7 @@ data class CollectionDTO(
     val id: Long,
     val title: String,
     val visible: Boolean,
-    val owner: String
+    val owner: String?
 ) {
 
 }

@@ -1,4 +1,4 @@
-package fr.uge.booqin.screen.book
+package fr.uge.booqin.navigation
 
 import SimonScreen
 import SubscribeRepository
@@ -54,8 +54,10 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.GlobalAuthState
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.bookapi.googlebooks.deactivateService
-import fr.uge.booqin.navigation.BottomNavigationBar
-import fr.uge.booqin.navigation.SideNavigationBar
+import fr.uge.booqin.screen.book.BookDetailScreen
+import fr.uge.booqin.screen.book.BookRegisterScreen
+import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.book.LoanableBookScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.CollectionDetailScreen
@@ -66,6 +68,7 @@ import fr.uge.booqin.screen.games.SudokuScreen
 import fr.uge.booqin.screen.games.TicTacToeScreen
 import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
+import fr.uge.booqin.screen.notification.NotificationScreen
 import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.screen.service.ServiceSettingsScreen
 import fr.uge.booqin.screen.user.LoginScreen
@@ -115,6 +118,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     }
     data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
     data object Sudoku : Screen("sudoku", R.string.sudoku, {})
+    data object Simon : Screen("simon", R.string.simon, {})
 
     data object CollectionDetail : Screen("collection_detail/{id}", 0, {}) {
         fun createRoute(id: Long) = "collection_detail/$id"
@@ -275,8 +279,6 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
-
-
         composable(Screen.ValidationCode.route) { ValidationCodeScreen(
             onValidationSuccess = {
                 navController.navigate(Screen.Login.route) {
@@ -284,8 +286,6 @@ fun NavigationHost(navController: NavHostController) {
                 }
             }
         ) }
-
-
 
         composable(Screen.ShoppingCart.route) { CartScreen(navController,{
             navController.navigate("payment")
@@ -298,7 +298,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.Home.route) { ScreenContent("Accueil") }
 
         composable(Screen.Search.route) { SearchScreen(navController) }
-        composable(Screen.Notifications.route) { /*NotificationScreen()*/ SimonScreen() }
+        composable(Screen.Notifications.route) { NotificationScreen() /*SimonScreen()*/ }
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
@@ -344,6 +344,7 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.TicTacToe.route) { TicTacToeScreen(navController) }
         composable(Screen.Sudoku.route) { SudokuScreen(navController) }
+        composable(Screen.Simon.route) { SimonScreen() }
 
         composable(
             Screen.CollectionDetail.route,

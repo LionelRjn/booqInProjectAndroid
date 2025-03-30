@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
-import fr.uge.booqin.screen.book.Screen
+import fr.uge.booqin.navigation.Screen
 
 @Composable
 fun CodeEntryScreen(navController: NavHostController) {
@@ -36,6 +36,7 @@ fun CodeEntryScreen(navController: NavHostController) {
     var isCodeCorrect by remember { mutableStateOf(false) }
     val tictactoeCode = "12345" // Todo make all game codes come from .ENV ?
     val sudokuCode = "54321"
+    val simonCode = "11111"
 
     Column(
         modifier = Modifier
@@ -59,6 +60,7 @@ fun CodeEntryScreen(navController: NavHostController) {
                 val route = when (code) {
                     tictactoeCode -> Screen.TicTacToe.route
                     sudokuCode -> Screen.Sudoku.route
+                    simonCode -> Screen.Simon.route
                     else -> null
                 }
                 code = ""

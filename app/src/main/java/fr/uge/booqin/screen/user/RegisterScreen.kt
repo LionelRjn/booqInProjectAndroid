@@ -41,7 +41,7 @@ fun RegisterScreen(
     var streetName by remember { mutableStateOf("") }
     var zipCode by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
-    var selectedCountry by remember { mutableStateOf(Country.FRANCE) } // Valeur par défaut: France
+    var selectedCountry by remember { mutableStateOf(Country.FRANCE) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showCountryDialog by remember { mutableStateOf(false) }
 
@@ -134,7 +134,7 @@ fun RegisterScreen(
                         .padding(bottom = 16.dp)
                 )
 
-                // User information fields
+
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it; errorMessage = null },

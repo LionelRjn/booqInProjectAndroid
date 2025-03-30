@@ -4,11 +4,7 @@ import android.util.Log
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
-import fr.uge.booqin.model.user.Address
-import fr.uge.booqin.model.user.Country
-import fr.uge.booqin.model.user.User
 import fr.uge.booqin.model.user.UserDetailsDTO
-import fr.uge.booqin.model.user.UserDetailsResponse
 import fr.uge.booqin.model.user.UserProfileDTO
 import retrofit2.HttpException
 import java.io.IOException
@@ -100,23 +96,4 @@ class UserRepository {
     }
 
 
-    // default value if error
-    fun getDefaultUser(): User {
-        return User(
-            1,
-            username = "john_doe",
-            firstname = "John",
-            lastname = "Doe",
-            email = "john.doe@example.com",
-            address = Address(
-                1,
-                streetNumber = 123,
-                streetName = "Rue Principale",
-                zipCode = 75000,
-                city = "Paris",
-                country = Country.FRANCE
-            ),
-            active = true
-        )
-    }
 }
