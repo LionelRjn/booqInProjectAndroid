@@ -25,10 +25,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.collection.*
 import fr.uge.booqin.model.comment.CommentDTO
 import fr.uge.booqin.model.comment.CommentRepliesDTO
 import fr.uge.booqin.model.vote.VoteResponseDTO
+import fr.uge.booqin.utils.action.ActionButton
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.utils.comment.TimeUtils
@@ -154,6 +156,7 @@ fun CollectionDetailScreen(
                 onRemoveComment = { commentId ->
                     viewModel.removeComment(context, collectionId, commentId)
                 },
+                onFollowClick = { viewModel.toggleFollow(context, collectionId) },
                 voteResult = voteResult,
                 commentVoteResult = commentVoteResult,
                 navController = navController
@@ -175,6 +178,7 @@ fun CollectionDetailContent(
     onGetReplies: (Long) -> Unit,
     onVoteComment: (Long, VoteType) -> Unit,
     onRemoveComment: (Long) -> Unit,
+    onFollowClick: () -> Unit,
     voteResult: ApiResponse<VoteResponseDTO>?,
     commentVoteResult: ApiResponse<VoteResponseDTO>?,
     navController: NavController
@@ -192,6 +196,25 @@ fun CollectionDetailContent(
                 onUserClick = onUserClick,
                 voteResult = voteResult
             )
+        }
+
+        if (RetrofitClient.isAuthenticated()) {
+            item {
+                val (text, icon) =
+                    if (collection.isFollowing)
+                        stringResource(R.string.unsubscribe) to Icons.Default.PersonRemove
+                    else
+                        stringResource(R.string.subscribe) to Icons.Default.PersonAdd
+                ActionButton(
+                    onClick = { onFollowClick() },
+                    icon = icon,
+                    text = text,
+                    contentDescription = text,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                )
+            }
         }
 
         item { Spacer(modifier = Modifier.height(16.dp)) }

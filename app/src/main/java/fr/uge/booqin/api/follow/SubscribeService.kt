@@ -21,4 +21,8 @@ interface SubscribeService {
     @POST("subscribeBook")
     @FormUrlEncoded
     suspend fun subscribeBook(@Field("bookId") followedId: Long): Response<Unit>
+
+    @POST("subscribeCollection")
+    @FormUrlEncoded
+    suspend fun subscribeCollection(@Field("collectionId") followedId: Long): Response<Unit>
 }

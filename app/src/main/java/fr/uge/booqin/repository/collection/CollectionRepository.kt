@@ -138,6 +138,20 @@ class CollectionRepository {
         }
     }
 
+    suspend fun toggleFollow(context: Context, collectionId: Long): ApiResponse<Unit> {
+        return try {
+            val response =  RetrofitClient.subscribeService.subscribeCollection(collectionId)
+            when(response.code()) {
+                HTTP_OK -> ApiResponse.Success(Unit)
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error))
+            }
+        } catch (e: IOException) {
+            ApiResponseGenericError(context.getString(R.string.connection_error))
+        } catch (e: HttpException) {
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
+        }
+    }
+
     private fun <T> handleResponse(context: Context, response: Response<T>): ApiResponse<T> {
         return when (response.code()) {
             HTTP_OK -> ApiResponse.Success(response.body()!!)

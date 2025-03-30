@@ -209,6 +209,21 @@ class CollectionDetailViewModel(
         }
     }
 
+    fun toggleFollow(context: Context, collectionId: Long) {
+        viewModelScope.launch {
+            val response = collectionRepository.toggleFollow(context, collectionId)
+            if (response is ApiResponse.Success) {
+                // Update the bookResponse to reflect new following status instead of fetching the book details
+                (_collectionDetails.value as? ApiResponse.Success)?.data?.let { currentCollection ->
+                    val updatedBook = currentCollection.copy(
+                        isFollowing = !currentCollection.isFollowing,
+                    )
+                    _collectionDetails.value = ApiResponse.Success(updatedBook)
+                }
+            }
+        }
+    }
+
     fun resetVoteResult() {
         _voteResult.value = null
     }
