@@ -58,6 +58,7 @@ import fr.uge.booqin.navigation.BottomNavigationBar
 import fr.uge.booqin.navigation.SideNavigationBar
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
+import fr.uge.booqin.screen.collection.CollectionDetailScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
 import fr.uge.booqin.screen.follow.SubscriptionsScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
@@ -114,6 +115,10 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     }
     data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
     data object Sudoku : Screen("sudoku", R.string.sudoku, {})
+
+    data object CollectionDetail : Screen("collection_detail/{id}", 0, {}) {
+        fun createRoute(id: Long) = "collection_detail/$id"
+    }
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -339,6 +344,16 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.TicTacToe.route) { TicTacToeScreen(navController) }
         composable(Screen.Sudoku.route) { SudokuScreen(navController) }
+
+        composable(
+            Screen.CollectionDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id")
+            id?.let {
+                CollectionDetailScreen(navController, id)
+            }
+        }
     }
 }
 

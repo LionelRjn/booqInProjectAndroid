@@ -12,6 +12,7 @@ import retrofit2.Response
 import java.io.IOException
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.HttpURLConnection.HTTP_OK
+import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 
 class BookCollectionVoteRepository {
     suspend fun voteCollection(
@@ -34,6 +35,10 @@ class BookCollectionVoteRepository {
     private fun <T> handleResponse(context: Context, response: Response<T>): ApiResponse<T> {
         return when (response.code()) {
             HTTP_OK -> ApiResponse.Success(response.body()!!)
+            HTTP_UNAUTHORIZED -> ApiResponseGenericError(
+                context.getString(R.string.unauthorized_http_error),
+                response.code()
+            )
             else -> ApiResponseGenericError(
                 context.getString(R.string.unknown_error),
                 response.code()

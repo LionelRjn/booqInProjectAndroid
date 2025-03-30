@@ -148,4 +148,15 @@
     <string name="sudoku_new_game">Nouvelle partie</string>
     <string name="book_detail_notify">Notifier</string>
     <string name="book_detail_unnotify">Ne plus notifier</string>
+
+    <string name="collection_books">Livres de la collection</string>
+    <string name="delete_collection">Supprimer la collection</string>
+    <string name="remove_book">Retirer le livre</string>
+    <string name="comments">Commentaires</string>
+    <string name="add_comment_placeholder">Ajouter un commentaire...</string>
+    <string name="send_comment">Envoyer le commentaire</string>
+    <string name="delete_comment">Supprimer le commentaire</string>
+    <string name="reply">Répondre</string>
+    <string name="write_reply">Écrire une réponse...</string>
+    <string name="send_reply">Envoyer la réponse</string>
 </resources>

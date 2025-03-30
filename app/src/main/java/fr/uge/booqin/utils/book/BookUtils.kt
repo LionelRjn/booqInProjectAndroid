@@ -23,7 +23,7 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Composable
-fun BookImageComponent(cover: String?, size: Int) {
+fun BookImageComponent(cover: String?, size: Int, modifier: Modifier = Modifier) {
     Log.d("cover image", cover.toString())
     val bitmap = remember(cover) { cover?.let { decodeBase64Image(it) } }
     bitmap?.let {
