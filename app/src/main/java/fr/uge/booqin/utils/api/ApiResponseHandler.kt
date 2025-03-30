@@ -33,3 +33,17 @@ fun <T> ApiResponseHandler(
         null -> {}
     }
 }
+
+/*
+Style for the error message ?
+Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "${stringResource(R.string.error)} : $message",
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+ */

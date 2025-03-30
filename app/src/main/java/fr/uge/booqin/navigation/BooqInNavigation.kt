@@ -274,8 +274,6 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
-
-
         composable(Screen.ValidationCode.route) { ValidationCodeScreen(
             onValidationSuccess = {
                 navController.navigate(Screen.Login.route) {
@@ -283,8 +281,6 @@ fun NavigationHost(navController: NavHostController) {
                 }
             }
         ) }
-
-
 
         composable(Screen.ShoppingCart.route) { CartScreen(navController,{
             navController.navigate("payment")

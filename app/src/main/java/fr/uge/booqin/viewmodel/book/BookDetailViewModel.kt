@@ -9,7 +9,6 @@ import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
-import fr.uge.booqin.model.user.UserProfileUiState
 import fr.uge.booqin.repository.book.BookRepository
 import fr.uge.booqin.repository.cart.CartRepository
 import kotlinx.coroutines.flow.MutableStateFlow

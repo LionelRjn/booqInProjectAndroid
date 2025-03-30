@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,22 +30,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.model.collection.CollectionDTO
 import fr.uge.booqin.model.user.UserDetailsDTO
-import fr.uge.booqin.model.user.UserProfileUiState
-import fr.uge.booqin.viewmodel.user.CenterLoading
+import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.viewmodel.user.UserDetailsViewModel
-import fr.uge.booqin.viewmodel.user.UserDetailsViewModelFactory
 
 @Composable
 fun UserDetailsScreen(
     userId: Long,
-    navController: NavController
+    navController: NavController,
+    viewModel: UserDetailsViewModel = viewModel()
 ) {
-    val viewModel: UserDetailsViewModel = viewModel(
-        factory = UserDetailsViewModelFactory()
-    )
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
@@ -54,15 +48,16 @@ fun UserDetailsScreen(
         viewModel.loadUserProfile(userId)
     }
 
-    when (val state = uiState) {
-        is UserProfileUiState.Loading -> CenterLoading()
-        is UserProfileUiState.Success -> UserProfileContent(
-            user = state.user,
-            onFollowClick = { viewModel.toggleFollow(userId) },
-            navController = navController
-        )
-        is UserProfileUiState.Error -> ApiResponseGenericError(state.message)
-    }
+    ApiResponseHandler(
+        response = uiState,
+        onSuccess = { user ->
+            UserProfileContent(
+                user = user,
+                onFollowClick = { viewModel.toggleFollow(userId) },
+                navController = navController
+            )
+        }
+    )
 }
 
 @Composable
