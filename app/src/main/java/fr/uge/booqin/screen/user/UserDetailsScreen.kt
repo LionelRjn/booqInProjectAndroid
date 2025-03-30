@@ -12,10 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,11 +27,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import fr.uge.booqin.R
 import fr.uge.booqin.model.collection.CollectionDTO
 import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.utils.action.ActionButton
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.viewmodel.user.UserDetailsViewModel
 
@@ -114,28 +117,22 @@ private fun ProfileHeader(user: UserDetailsDTO, onFollowClick: () -> Unit) {
 
             if (user.showFollowButton != "No Button") {
                 Spacer(Modifier.height(16.dp))
-                FollowButton(
-                    isFollowing = user.isFollowing,
-                    onClick = onFollowClick
+                val (text, icon) =
+                    if (user.isFollowing)
+                        stringResource(R.string.unsubscribe) to Icons.Default.PersonRemove
+                    else
+                        stringResource(R.string.subscribe) to Icons.Default.PersonAdd
+                ActionButton(
+                    onClick = { onFollowClick() },
+                    icon = icon,
+                    text = text,
+                    contentDescription = text,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FollowButton(isFollowing: Boolean, onClick: () -> Unit) {
-    val buttonText = if (isFollowing) "Se désabonner" else "S'abonner"
-
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(0.6f),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = if (isFollowing) MaterialTheme.colorScheme.errorContainer
-            else MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
-        Text(buttonText, style = MaterialTheme.typography.labelLarge)
     }
 }
 
