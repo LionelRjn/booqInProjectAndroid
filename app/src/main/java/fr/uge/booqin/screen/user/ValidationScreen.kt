@@ -1,4 +1,4 @@
-package fr.uge.booqin.user
+package fr.uge.booqin.screen.user
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.uge.booqin.api.ApiResponse
-import fr.uge.booqin.viewmodel.ValidationViewModel
+import fr.uge.booqin.viewmodel.user.ValidationViewModel
 @Composable
 fun ValidationCodeScreen(
     viewModel: ValidationViewModel = viewModel(),

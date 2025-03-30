@@ -1,11 +1,11 @@
-package fr.uge.booqin.viewmodel
+package fr.uge.booqin.viewmodel.user
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.user.AddressDTO
 import fr.uge.booqin.model.user.Country
-import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.model.user.UserRegisterDetailsDTO
 import fr.uge.booqin.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 class RegisterViewModel : ViewModel() {
     private val authRepository = AuthRepository()
 
-    private val _registrationState = MutableStateFlow<ApiResponse<UserDetailsDTO>?>(null)
-    val registrationState: StateFlow<ApiResponse<UserDetailsDTO>?> = _registrationState
+    private val _registrationState = MutableStateFlow<ApiResponse<UserRegisterDetailsDTO>?>(null)
+    val registrationState: StateFlow<ApiResponse<UserRegisterDetailsDTO>?> = _registrationState
 
     fun register(
         username: String,
@@ -37,7 +37,7 @@ class RegisterViewModel : ViewModel() {
             country = country
         )
 
-        val user = UserDetailsDTO(
+        val user = UserRegisterDetailsDTO(
             username = username,
             firstname = firstname,
             lastname = lastname,

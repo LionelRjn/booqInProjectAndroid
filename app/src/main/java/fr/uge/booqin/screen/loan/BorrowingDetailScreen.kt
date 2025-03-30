@@ -25,7 +25,7 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.model.loan.BookBorrowingResponse
 import fr.uge.booqin.model.loan.BorrowingResponse
-import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.model.user.UserRegisterDetailsDTO
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.loan.BorrowingDetailViewModel
 import kotlinx.datetime.Clock
@@ -160,7 +160,7 @@ fun BorrowerAndLenderInfos(borrowing: BorrowingResponse) {
 }
 
 @Composable
-fun LenderInfos(lender: UserDetailsDTO) {
+fun LenderInfos(lender: UserRegisterDetailsDTO) {
 
     Column(
         modifier = Modifier.padding(16.dp)
@@ -185,7 +185,7 @@ fun LenderInfos(lender: UserDetailsDTO) {
 }
 
 @Composable
-fun BorrowerInfos(borrower: UserDetailsDTO) {
+fun BorrowerInfos(borrower: UserRegisterDetailsDTO) {
 
     Column(
         modifier = Modifier.padding(16.dp)

@@ -1,4 +1,4 @@
-package fr.uge.booqin.viewmodel
+package fr.uge.booqin.viewmodel.user
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
-import fr.uge.booqin.model.user.UserValidationDTO
 import fr.uge.booqin.repository.ValidationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +55,6 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
-import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.utils.action.ActionButton
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
@@ -88,7 +89,8 @@ fun BookDetailScreen(
                 },
                 onRegisterQueue = {
                     viewModel.registerInQueue(context, bookId)
-                }
+                },
+                onFollowClick = { viewModel.toggleFollow(context, bookId) }
             )
         }
     )
@@ -118,7 +120,8 @@ fun BookDetailContent(
     bookResponse: BookResponse,
     onAddToCart: (Long) -> Unit,
     onLendBook: (Int) -> Unit,
-    onRegisterQueue: (Long) -> Unit,
+    onFollowClick: () -> Unit = {},
+    onRegisterQueue: (Long) -> Unit = {},
 ) {
     val book = bookResponse.book
     LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached (see log)
@@ -186,6 +189,18 @@ fun BookDetailContent(
             CategoryChips(categories = book.categories)
         }
 
+        item {
+            if (bookResponse.followText != "No Button") {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    FollowButton(
+                        isFollowing = bookResponse.isFollowing,
+                        onClick = onFollowClick
+                    )
+                }
+            }
+        }
+
         if (RetrofitClient.isAuthenticated()) {
             item {
                 if (bookResponse.book.availableCopies > 0) {
@@ -227,6 +242,22 @@ fun BookDetailContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FollowButton(isFollowing: Boolean, onClick: () -> Unit) {
+    val buttonText = if (isFollowing) "Se désabonner" else "S'abonner"
+
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(0.6f),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = if (isFollowing) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.primaryContainer
+        )
+    ) {
+        Text(buttonText, style = MaterialTheme.typography.labelLarge)
     }
 }
 

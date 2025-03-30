@@ -1,4 +1,4 @@
-package fr.uge.booqin.viewmodel
+package fr.uge.booqin.viewmodel.user
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,10 +28,8 @@ class LoginViewModel : ViewModel() {
             _loginState.value = ApiResponse.Loading
             val response = authRepository.logout()
             if (response is ApiResponse.Success) {
-                // Réinitialiser l'état de login
                 _loginState.value = ApiResponse.Loading
             } else if (response is ApiResponse.Error<*>) {
-                // Gérer l'erreur de déconnexion si nécessaire
             }
         }
     }

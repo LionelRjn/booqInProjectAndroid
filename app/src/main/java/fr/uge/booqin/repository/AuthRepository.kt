@@ -4,7 +4,7 @@ import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.api.user.LoginResponseDTO
-import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.model.user.UserRegisterDetailsDTO
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -14,7 +14,7 @@ class AuthRepository {
     suspend fun login(username: String, password: String): ApiResponse<LoginResponseDTO> {
         return withContext(Dispatchers.IO) {
             try {
-                val loginRequest = UserDetailsDTO(
+                val loginRequest = UserRegisterDetailsDTO(
                     username = username,
                     password = password
                 )
@@ -37,7 +37,7 @@ class AuthRepository {
         }
     }
 
-    suspend fun register(userDetails: UserDetailsDTO): ApiResponse<UserDetailsDTO> {
+    suspend fun register(userDetails: UserRegisterDetailsDTO): ApiResponse<UserRegisterDetailsDTO> {
         return withContext(Dispatchers.IO) {
             try {
                 val response = userApiService.register(userDetails)

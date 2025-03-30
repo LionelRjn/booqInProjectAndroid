@@ -1,4 +1,4 @@
-package fr.uge.booqin.user
+package fr.uge.booqin.screen.user
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.uge.booqin.api.ApiResponse
-import fr.uge.booqin.viewmodel.RegisterViewModel
+import fr.uge.booqin.viewmodel.user.RegisterViewModel
 import fr.uge.booqin.model.user.Country
 
 @Composable
@@ -283,7 +283,8 @@ fun RegisterScreen(
                         if (validateInputs(
                                 username, firstname, lastname, email, password,
                                 streetNumber, streetName, zipCode, city, selectedCountry
-                            )) {
+                            )
+                        ) {
                             viewModel.register(
                                 username = username,
                                 firstname = firstname,

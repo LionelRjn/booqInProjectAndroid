@@ -1,7 +1,6 @@
 package fr.uge.booqin.repository
 
 import android.util.Log
-import androidx.compose.runtime.mutableStateOf
 import fr.uge.booqin.api.ApiResponse
 import fr.uge.booqin.api.ApiResponseGenericError
 import fr.uge.booqin.api.RetrofitClient
@@ -9,6 +8,7 @@ import fr.uge.booqin.model.user.Address
 import fr.uge.booqin.model.user.Country
 import fr.uge.booqin.model.user.User
 import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.model.user.UserDetailsResponse
 import fr.uge.booqin.model.user.UserProfileDTO
 import retrofit2.HttpException
 import java.io.IOException
@@ -59,6 +59,43 @@ class UserRepository {
         } catch (e: Exception) {
             Log.e("UserRepository", "Erreur inattendue: ${e.message}")
             ApiResponseGenericError("Erreur inattendue: ${e.message}")
+        }
+    }
+
+
+    suspend fun getUserDetails(userId: Long): ApiResponse<UserDetailsDTO> {
+        return try {
+            val response = RetrofitClient.userApiService.getUser(userId)
+            when {
+                response.isSuccessful -> {
+                    val body = response.body()!!
+                    ApiResponse.Success(
+                        UserDetailsDTO(
+                            id = body.user.id,
+                            username = body.user.username,
+                            collections = body.user.bookCollections,
+                            isFollowing = body.isFollowing,
+                            showFollowButton = body.followText
+                        )
+                    )
+                }
+                else -> ApiResponseGenericError("Erreur de chargement: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            ApiResponseGenericError(e.localizedMessage ?: "Erreur inconnue")
+        }
+    }
+
+    suspend fun toggleFollow(followedId: Long): ApiResponse<Unit> {
+        return try {
+            val response = RetrofitClient.subscribeService.subscribeUser(followedId)
+            if (response.isSuccessful) {
+                ApiResponse.Success(Unit)
+            } else {
+                ApiResponseGenericError("Erreur: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            ApiResponseGenericError(e.localizedMessage ?: "Erreur réseau")
         }
     }
 

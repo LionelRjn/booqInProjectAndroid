@@ -1,6 +1,6 @@
 package fr.uge.booqin.model.loan
 
-import fr.uge.booqin.model.user.UserDetailsDTO
+import fr.uge.booqin.model.user.UserRegisterDetailsDTO
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -12,7 +12,7 @@ data class BorrowingsResponse(
 @Serializable
 data class BorrowingsDetails(
     val id: Long,
-    val owner: UserDetailsDTO,
+    val owner: UserRegisterDetailsDTO,
     val bookName: String,
     val paymentType: PaymentType,
     val startDate: LocalDateTime,

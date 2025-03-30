@@ -29,6 +29,8 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
 import fr.uge.booqin.api.RetrofitClient
+import fr.uge.booqin.screen.book.Screen
+import fr.uge.booqin.screen.book.currentRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

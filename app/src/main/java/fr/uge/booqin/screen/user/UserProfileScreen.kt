@@ -1,5 +1,4 @@
-package fr.uge.booqin.user
-import androidx.compose.foundation.ScrollState
+package fr.uge.booqin.screen.user
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,9 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.uge.booqin.api.ApiResponse
-import fr.uge.booqin.model.user.User
 import fr.uge.booqin.model.user.UserProfileDTO
-import fr.uge.booqin.viewmodel.UserProfileViewModel
+import fr.uge.booqin.viewmodel.user.UserProfileViewModel
 
 @Composable
 fun UserProfileScreen(
