@@ -3,9 +3,13 @@ package fr.uge.booqin.viewmodel.book
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.uge.booqin.R
 import fr.uge.booqin.api.ApiResponse
+import fr.uge.booqin.api.ApiResponseGenericError
+import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
+import fr.uge.booqin.model.user.UserProfileUiState
 import fr.uge.booqin.repository.book.BookRepository
 import fr.uge.booqin.repository.cart.CartRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +25,9 @@ class BookDetailViewModel : ViewModel() {
 
     private val _loanResponse = MutableStateFlow<ApiResponse<Unit>?>(null)
     val loanResponse: StateFlow<ApiResponse<Unit>?> = _loanResponse
+
+    private val _queueResponse = MutableStateFlow<ApiResponse<Boolean>?>(null)
+    val queueResponse: StateFlow<ApiResponse<Boolean>?> = _queueResponse
 
     fun fetchBookById(context: Context, id: Long) {
         viewModelScope.launch {
@@ -47,5 +54,37 @@ class BookDetailViewModel : ViewModel() {
 
     fun resetLendResponse() {
         _loanResponse.value = null
+    }
+
+
+    fun toggleFollow(context: Context, bookId: Long) {
+        viewModelScope.launch {
+            when (val result = bookRepository.toggleFollow(bookId)) {
+
+                is ApiResponse.Success -> fetchBookById(context, bookId)
+                is ApiResponse.Error<*> -> _bookResponse.value = ApiResponseGenericError(result.message)
+                else -> {}
+            }
+        }
+    }
+
+    fun registerInQueue(context: Context, bookId: Long) {
+        viewModelScope.launch {
+            _queueResponse.value = ApiResponse.Loading
+            _queueResponse.value = bookRepository.registerQueue(context, bookId)
+            if (_queueResponse.value is ApiResponse.Success) {
+                // Update the bookResponse to reflect new registeredInQueue status instead of fetching the book details
+                (_bookResponse.value as? ApiResponse.Success)?.data?.let { currentBook ->
+                    val updatedBook = currentBook.copy(
+                        book = currentBook.book.copy(registeredInQueue = !currentBook.book.registeredInQueue)
+                    )
+                    _bookResponse.value = ApiResponse.Success(updatedBook)
+                }
+            }
+        }
+    }
+
+    fun resetQueueResponse() {
+        _queueResponse.value = null
     }
 }

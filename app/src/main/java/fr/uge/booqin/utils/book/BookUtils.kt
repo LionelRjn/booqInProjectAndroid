@@ -56,9 +56,8 @@ const val JPEG_BASE64_HEADER = "data:image/jpe?g;base64,"
 
 @OptIn(ExperimentalEncodingApi::class)
 fun decodeBase64Image(base64String: String): Bitmap? {
-
     return try {
-        Log.d("64 string ", base64String)
+        Log.d("base64 string ", base64String)
         val decodedBytes = Base64.Default.decode(base64String.replaceFirst(Regex(
             JPEG_BASE64_HEADER), ""))
         Log.d("decoded", decodedBytes.toString())

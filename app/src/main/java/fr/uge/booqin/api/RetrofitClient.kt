@@ -12,6 +12,7 @@ import fr.uge.booqin.api.comment.BookCommentService
 import fr.uge.booqin.api.loan.BorrowingService
 import fr.uge.booqin.api.loan.ShippingLabelService
 import fr.uge.booqin.api.follow.SubscribeService
+import fr.uge.booqin.api.notification.NotificationService
 import fr.uge.booqin.api.search.SearchService
 import fr.uge.booqin.api.user.PersistentCookieJar
 import fr.uge.booqin.api.user.UserApiService
@@ -82,9 +83,11 @@ object RetrofitClient {
     val smartCollectionService : SmartCollectionService by lazy { retrofit.create(SmartCollectionService::class.java)}
     val subscribeService: SubscribeService by lazy { retrofit.create(SubscribeService::class.java) }
 
+
     val shippingLabelService : ShippingLabelService by lazy { retrofit.create(ShippingLabelService::class.java)}
     val borrowingService : BorrowingService by lazy { retrofit.create(BorrowingService::class.java)}
     val loanableBookService: LoanableBookService by lazy { retrofit.create(LoanableBookService::class.java) }
+    val notificationService: NotificationService by lazy { retrofit.create(NotificationService::class.java) }
     val collectionService: CollectionService by lazy { retrofit.create(CollectionService::class.java) }
     val bookCollectionCommentService: BookCollectionCommentService by lazy { retrofit.create(BookCollectionCommentService::class.java) }
     val bookCommentService: BookCommentService by lazy { retrofit.create(BookCommentService::class.java) }

@@ -191,4 +191,31 @@ class BookRepository {
         }
     }
 
+
+    suspend fun toggleFollow(bookId: Long): ApiResponse<Unit> {
+        return try {
+            val response =  RetrofitClient.subscribeService.subscribeBook(bookId)
+            if (response.isSuccessful) {
+                ApiResponse.Success(Unit)
+            } else {
+                ApiResponseGenericError("Erreur serveur")
+            }
+        } catch (e: Exception) {
+            ApiResponseGenericError(e.message ?: "Erreur inconnue")
+        }
+    }
+
+    suspend fun registerQueue(context: Context, bookId: Long): ApiResponse<Boolean> {
+        return try {
+            val response = RetrofitClient.bookService.registerQueue(bookId)
+            when (response.code()) {
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error))
+            }
+        } catch (e: IOException) {
+            ApiResponseGenericError(context.getString(R.string.connection_error))
+        } catch (e: HttpException) {
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
+        }
+    }
 }

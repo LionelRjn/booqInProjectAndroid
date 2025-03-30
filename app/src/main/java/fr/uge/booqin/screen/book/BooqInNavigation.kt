@@ -1,5 +1,6 @@
-package fr.uge.booqin.navigation
+package fr.uge.booqin.screen.book
 
+import SimonScreen
 import SubscribeRepository
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DrawerValue
@@ -37,7 +40,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -52,23 +54,24 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.GlobalAuthState
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.bookapi.googlebooks.deactivateService
-import fr.uge.booqin.screen.book.BookDetailScreen
-import fr.uge.booqin.screen.book.BookRegisterScreen
-import fr.uge.booqin.screen.book.ISBNScannerScreen
-import fr.uge.booqin.screen.book.LoanableBookScreen
+import fr.uge.booqin.navigation.BottomNavigationBar
+import fr.uge.booqin.navigation.SideNavigationBar
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
 import fr.uge.booqin.screen.follow.SubscriptionsScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
+import fr.uge.booqin.screen.games.SudokuScreen
+import fr.uge.booqin.screen.games.TicTacToeScreen
 import fr.uge.booqin.screen.loan.BorrowingDetailScreen
 import fr.uge.booqin.screen.loan.ShippingLabelScreen
 import fr.uge.booqin.screen.search.SearchScreen
 import fr.uge.booqin.screen.service.ServiceSettingsScreen
-import fr.uge.booqin.user.LoginScreen
-import fr.uge.booqin.user.RegisterScreen
-import fr.uge.booqin.user.UserProfileScreen
-import fr.uge.booqin.user.ValidationCodeScreen
+import fr.uge.booqin.screen.user.LoginScreen
+import fr.uge.booqin.screen.user.RegisterScreen
+import fr.uge.booqin.screen.user.UserDetailsScreen
+import fr.uge.booqin.screen.user.UserProfileScreen
+import fr.uge.booqin.screen.user.ValidationCodeScreen
 import kotlinx.coroutines.launch
 
 // add icons : https://developer.android.com/studio/write/vector-asset-studio?hl=fr#running
@@ -90,9 +93,9 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object Logout : Screen("logout", R.string.side_bar_logout, { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.side_bar_logout)) })
     data object Register : Screen("register", R.string.side_bar_register, { Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.side_bar_register)) })
     data object ValidationCode : Screen("validation", R.string.side_bar_validation, { Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.side_bar_validation)) })
-    data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(painterResource(R.drawable.baseline_photo_camera_24), contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
+    data object Scanner : Screen("scanner", R.string.side_bar_book_register_scanner, { Icon(Icons.Outlined.PhotoCamera, contentDescription = stringResource(R.string.side_bar_book_register_scanner)) })
     data object Subscriptions : Screen("subscriptions", R.string.side_bar_subscriptions, { Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.side_bar_subscriptions)) })
-    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(painterResource(R.drawable.baseline_menu_book_24), contentDescription = stringResource(R.string.side_bar_service_settings)) })
+    data object ServiceSettings : Screen("service_settings", R.string.side_bar_service_settings, { Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = stringResource(R.string.side_bar_service_settings)) })
     data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
     data object ToLend : Screen("to_lend", R.string.to_lend, {})
     data object Borrowed : Screen("borrowed", R.string.borrowed, {})
@@ -109,6 +112,8 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object BorrowingDetail : Screen("borrowings/{id}", 0, {}) {
         fun createRoute(id: Long) = "borrowings/$id"
     }
+    data object TicTacToe : Screen("tic_tac_toe", R.string.tic_tac_toe, {})
+    data object Sudoku : Screen("sudoku", R.string.sudoku, {})
 
     companion object {
         val allScreens: List<Screen> by lazy {
@@ -134,7 +139,7 @@ fun App() {
         if (unauthorized && currentRoute?.destination?.route != Screen.Login.route) {
             GlobalAuthState.reset()
             navController.navigate(Screen.Login.route) {
-                popUpTo(Screen.Login.route) { inclusive = true }
+                popUpTo(Screen.Home.route) { inclusive = false }
             }
         }
     }
@@ -159,6 +164,14 @@ fun App() {
                         }) {
                             Icon(Icons.Outlined.Menu, contentDescription = "Menu")
                         }
+
+//                        IconButton(onClick = { navController.popBackStack() }) {
+//                            Icon(
+//                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+//                                contentDescription = "Localized description"
+//                            )
+//                        }
+
                     },
                     actions = {
                         TopBarActions(navController)
@@ -216,6 +229,24 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
+        composable(
+            route = "user_detail/{userId}",
+            arguments = listOf(navArgument("userId") { type = NavType.LongType })
+        ) {
+            UserDetailsScreen(
+                userId = it.arguments?.getLong("userId") ?: 0L,
+                navController = navController
+            )
+        }
+
+        composable(
+            route = "collection/{collectionId}",
+            arguments = listOf(navArgument("collectionId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val collectionId = backStackEntry.arguments?.getLong("collectionId") ?: 0L
+            //CollectionDetailScreen(navController, collectionId)
+        }
+
         composable(Screen.Logout.route) {
             RetrofitClient.clearCookies()
             LocalContext.current.deactivateService()
@@ -239,6 +270,8 @@ fun NavigationHost(navController: NavHostController) {
             }
         ) }
 
+
+
         composable(Screen.ValidationCode.route) { ValidationCodeScreen(
             onValidationSuccess = {
                 navController.navigate(Screen.Login.route) {
@@ -246,6 +279,8 @@ fun NavigationHost(navController: NavHostController) {
                 }
             }
         ) }
+
+
 
         composable(Screen.ShoppingCart.route) { CartScreen(navController,{
             navController.navigate("payment")
@@ -256,14 +291,16 @@ fun NavigationHost(navController: NavHostController) {
             }
         })}
         composable(Screen.Home.route) { ScreenContent("Accueil") }
+
         composable(Screen.Search.route) { SearchScreen(navController) }
-        composable(Screen.Notifications.route) { ScreenContent("Notifications") }
+        composable(Screen.Notifications.route) { /*NotificationScreen()*/ SimonScreen() }
         composable(Screen.Profile.route) { UserProfileScreen() }
         composable(Screen.BookRegisterForm.route) { BookRegisterScreen(navController) }
         composable(Screen.Scanner.route) { ISBNScannerScreen(navController) }
         composable(Screen.ServiceSettings.route) { ServiceSettingsScreen() }
 
-        composable(Screen.BookDetail.route,
+        composable(
+            Screen.BookDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("id")
@@ -299,6 +336,9 @@ fun NavigationHost(navController: NavHostController) {
 
         composable(Screen.ToLend.route) { LoanableBookScreen(navController, true) }
         composable(Screen.Borrowed.route) { LoanableBookScreen(navController, false) }
+
+        composable(Screen.TicTacToe.route) { TicTacToeScreen(navController) }
+        composable(Screen.Sudoku.route) { SudokuScreen(navController) }
     }
 }
 

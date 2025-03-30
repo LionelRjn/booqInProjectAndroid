@@ -1,4 +1,4 @@
-package fr.uge.booqin.viewmodel
+package fr.uge.booqin.viewmodel.user
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

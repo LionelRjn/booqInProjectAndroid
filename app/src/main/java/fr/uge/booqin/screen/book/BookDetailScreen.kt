@@ -1,5 +1,6 @@
 package fr.uge.booqin.screen.book
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,11 +19,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +55,7 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.book.BookResponse
 import fr.uge.booqin.model.book.CategoryDetails
-import fr.uge.booqin.navigation.Screen
+import fr.uge.booqin.utils.action.ActionButton
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.viewmodel.book.BookDetailViewModel
@@ -64,6 +69,7 @@ fun BookDetailScreen(
     val context = LocalContext.current
     val bookResponse by viewModel.bookResponse.collectAsState()
     val loanResponse by viewModel.loanResponse.collectAsState()
+    val queueResponse by viewModel.queueResponse.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.fetchBookById(context, bookId)
@@ -76,10 +82,15 @@ fun BookDetailScreen(
                 bookResponse = book,
                 onAddToCart = {
                     viewModel.addToCart(context, bookId)
+                    Toast.makeText(context, "Added to Cart !", Toast.LENGTH_SHORT).show()
                 },
                 onLendBook = {
                     viewModel.lendBook(context, bookId, it)
                 },
+                onRegisterQueue = {
+                    viewModel.registerInQueue(context, bookId)
+                },
+                onFollowClick = { viewModel.toggleFollow(context, bookId) }
             )
         }
     )
@@ -95,12 +106,25 @@ fun BookDetailScreen(
             }
         }
     )
+
+    ApiResponseHandler(
+        response = queueResponse,
+        onSuccess = {
+            viewModel.resetQueueResponse()
+        }
+    )
 }
 
 @Composable
-fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, onLendBook: (Int) -> Unit) {
+fun BookDetailContent(
+    bookResponse: BookResponse,
+    onAddToCart: (Long) -> Unit,
+    onLendBook: (Int) -> Unit,
+    onFollowClick: () -> Unit = {},
+    onRegisterQueue: (Long) -> Unit = {},
+) {
     val book = bookResponse.book
-    LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
@@ -165,14 +189,44 @@ fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, o
             CategoryChips(categories = book.categories)
         }
 
+        item {
+            if (bookResponse.followText != "No Button") {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    FollowButton(
+                        isFollowing = bookResponse.isFollowing,
+                        onClick = onFollowClick
+                    )
+                }
+            }
+        }
+
         if (RetrofitClient.isAuthenticated()) {
-            if (bookResponse.book.availableCopies > 0) {
-                item {
-                    AddToCartButton(
-                        onClick = { onAddToCart(book.id) },
+            item {
+                if (bookResponse.book.availableCopies > 0) {
+                        ActionButton(
+                            onClick = { onAddToCart(book.id) },
+                            icon = Icons.Default.ShoppingCart,
+                            text = stringResource(R.string.book_detail_add_to_cart),
+                            contentDescription = stringResource(R.string.book_detail_add_to_cart),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                        )
+                } else {
+                    val (text, icon) =
+                        if (book.registeredInQueue)
+                            stringResource(R.string.book_detail_unnotify) to Icons.Default.NotificationsOff
+                        else
+                            stringResource(R.string.book_detail_notify) to Icons.Default.Notifications
+                    ActionButton(
+                        onClick = { onRegisterQueue(book.id) },
+                        icon = icon,
+                        text = text,
+                        contentDescription = text,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp)
+                            .padding(16.dp),
                     )
                 }
             }
@@ -188,6 +242,22 @@ fun BookDetailContent(bookResponse: BookResponse, onAddToCart: (Long) -> Unit, o
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FollowButton(isFollowing: Boolean, onClick: () -> Unit) {
+    val buttonText = if (isFollowing) "Se désabonner" else "S'abonner"
+
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(0.6f),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = if (isFollowing) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.primaryContainer
+        )
+    ) {
+        Text(buttonText, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -214,43 +284,6 @@ fun CategoryChips(categories: Set<CategoryDetails>) {
                     textAlign = TextAlign.Center
                 )
             }
-        }
-    }
-}
-
-@Composable
-fun AddToCartButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = {
-            onClick()
-        },
-        modifier = modifier.height(50.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        shape = RoundedCornerShape(12.dp),
-        elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 4.dp,
-            pressedElevation = 8.dp
-        )
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.ShoppingCart,
-                contentDescription = stringResource(R.string.book_detail_add_to_cart)
-            )
-            Text(
-                text = stringResource(R.string.book_detail_add_to_cart),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
-            )
         }
     }
 }
@@ -284,7 +317,7 @@ fun LoanQuantitySelector(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.baseline_menu_book_24),
+                    Icons.AutoMirrored.Outlined.MenuBook,
                     contentDescription = stringResource(R.string.book_detail_lend_button_initial),
                 )
 
