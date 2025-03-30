@@ -175,7 +175,6 @@ fun SimonBoard(currentHighlight: Int, isActive: Boolean, onColorClick: (Int) -> 
             val centerY = size.height / 2
 
             colors.forEachIndexed { index, color ->
-                val highlight = if (currentHighlight == index) Color.White.copy(alpha = 0.8f) else color
                 val displayColor = when {
                     pressedColor == index -> darkenColor(color)
                     currentHighlight == index -> Color.White.copy(alpha = 0.8f)
