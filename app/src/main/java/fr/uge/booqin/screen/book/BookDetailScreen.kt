@@ -124,7 +124,7 @@ fun BookDetailContent(
     onRegisterQueue: (Long) -> Unit = {},
 ) {
     val book = bookResponse.book
-    LazyColumn( // Allows vertical scrolling, but cover image continues to be decoded instead of being cached (see log)
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),

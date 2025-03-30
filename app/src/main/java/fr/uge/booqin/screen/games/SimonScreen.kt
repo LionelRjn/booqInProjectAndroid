@@ -42,7 +42,7 @@ fun SimonScreen() {
     var gameOver by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var pressedColor by remember { mutableStateOf(-1) }
-    var turnText by remember { mutableStateOf("") } // Add turnText state
+    var turnText by remember { mutableStateOf("") }
 
 
     fun playSequence() {
