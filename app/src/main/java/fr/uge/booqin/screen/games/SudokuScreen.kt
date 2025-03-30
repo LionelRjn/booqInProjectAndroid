@@ -82,36 +82,34 @@ fun SudokuGame() {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        GameUI(
-            isLandscape = isLandscape,
-            board = board,
-            selectedCell = selectedCell,
-            gameEnd = gameEnd,
-            totalSeconds = totalSeconds,
-            onCellClick = { row, col -> if (!gameEnd && board[row][col].isEditable) selectedCell = row to col },
-            onNumberInput = { number ->
-                selectedCell?.let { (row, col) ->
-                    board = updateCell(board, row, col, number)
-                    if (isBoardCompleteAndValid(board)) {
-                        gameEnd = true
-                        selectedCell = null
-                    }
+    GameUI(
+        isLandscape = isLandscape,
+        board = board,
+        selectedCell = selectedCell,
+        gameEnd = gameEnd,
+        totalSeconds = totalSeconds,
+        onCellClick = { row, col -> if (!gameEnd && board[row][col].isEditable) selectedCell = row to col },
+        onNumberInput = { number ->
+            selectedCell?.let { (row, col) ->
+                board = updateCell(board, row, col, number)
+                if (isBoardCompleteAndValid(board)) {
+                    gameEnd = true
+                    selectedCell = null
                 }
-            },
-            onErase = {
-                selectedCell?.let { (row, col) ->
-                    board = updateCell(board, row, col, 0)
-                }
-            },
-            onNewGame = {
-                board = generateSudokuBoard()
-                selectedCell = null
-                gameEnd = false
-                totalSeconds = 0
-            },
-        )
-    }
+            }
+        },
+        onErase = {
+            selectedCell?.let { (row, col) ->
+                board = updateCell(board, row, col, 0)
+            }
+        },
+        onNewGame = {
+            board = generateSudokuBoard()
+            selectedCell = null
+            gameEnd = false
+            totalSeconds = 0
+        },
+    )
 }
 
 fun updateCell(board: List<List<Cell>>, row: Int, col: Int, value: Int): List<List<Cell>> {
@@ -154,9 +152,7 @@ fun LandscapeLayout(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-            .padding(top = 48.dp, bottom = 16.dp),
+            .fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -190,9 +186,9 @@ fun PortraitLayout(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().padding(16.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
-        Text(stringResource(R.string.sudoku), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(8.dp))
+        Text(stringResource(R.string.sudoku), style = MaterialTheme.typography.headlineLarge)
         SudokuBoard(board, selectedCell, onCellClick)
         Spacer(modifier = Modifier.height(16.dp))
         GameControls(gameEnd, totalSeconds, onNumberInput, onErase, onNewGame)
@@ -209,22 +205,21 @@ fun GameControls(
 ) {
     if (!gameEnd) {
         NumberPad(onNumberClick = onNumberInput)
-        Button(onClick = onErase, modifier = Modifier.padding(top = 8.dp)) {
+        Button(onClick = onErase) {
             Text(stringResource(R.string.erase))
         }
     } else {
         Text(stringResource(R.string.sudoku_end_message), style = MaterialTheme.typography.headlineMedium)
     }
 
-    Button(onClick = onNewGame, modifier = Modifier.padding(top = 16.dp)) {
+    Button(onClick = onNewGame) {
         Text(stringResource(R.string.sudoku_new_game))
     }
 
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     Text(
-        String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds % 60),
-        modifier = Modifier.padding(top = 16.dp)
+        String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds % 60)
     )
 }
 
@@ -259,7 +254,7 @@ fun SudokuBoard(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(35.dp)
                             .border(
                                 width = if (isSelected) 2.dp else 1.dp,
                                 color = borderColor
@@ -291,7 +286,7 @@ fun NumberPad(onNumberClick: (Int) -> Unit) {
                         onClick = { onNumberClick(number) },
                         modifier = Modifier
                             .padding(4.dp)
-                            .size(56.dp),
+                            .size(40.dp),
                         contentPadding = PaddingValues(0.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
