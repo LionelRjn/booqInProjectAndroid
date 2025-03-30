@@ -6,9 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CommentRepliesDTO(
     val replies: List<CommentDTO>,
-    val basePath: String,
-    val isAdmin: Boolean,
-    val userVoteMap: Map<Long, VoteType>
+    val basePath: String
 )
 
 @Serializable
@@ -19,5 +17,7 @@ data class CommentDTO(
     val username: String,
     val upVotes: Int,
     val downVotes: Int,
-    val repliesCount: Int
+    val repliesCount: Int,
+    val isDeletable: Boolean,
+    val userVote: VoteType?
 )

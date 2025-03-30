@@ -39,20 +39,18 @@ data class CollectionForBookDTO(
 data class CollectionDetailsResponseDTO(
     val id: Long,
     val title: String,
-    val description: String,
+    val description: String?,
     val visible: Boolean,
     val upVotes: Int,
     val downVotes: Int,
     val user: UserDetailsInCollectionDTO?,
     val books: List<BookInCollectionDTO>,
     val editable: Boolean,
-    val isAdmin: Boolean,
     val isCollectionDeletable: Boolean,
     val comments: List<CommentDTO>,
     val isFollowing: Boolean,
     val followText: String,
-    val userVote: VoteType?,
-    val userVoteMap: Map<Long, VoteType>
+    val userVote: VoteType?
 )
 
 @Serializable
@@ -68,7 +66,7 @@ data class CollectionDetailsInMyCollectionsDTO(
 data class BookInCollectionDTO(
     val id: Long,
     val title: String,
-    val coverImage: String
+    val coverImage: String?
 )
 
 @Serializable
