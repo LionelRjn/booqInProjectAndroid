@@ -159,7 +159,7 @@ class BookRepository {
             )
             val response = RetrofitClient.bookService.registerBooksByAuthor(body)
             when (response.code()) {
-                HTTP_CREATED -> ApiResponse.Success(response.body()!!)
+                HTTP_OK -> ApiResponse.Success(response.body()!!)
                 HTTP_UNAUTHORIZED -> ApiResponseGenericError(
                     context.getString(R.string.unauthorized_http_error),
                     response.code()
