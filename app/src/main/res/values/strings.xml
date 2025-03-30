@@ -156,6 +156,7 @@
     <string name="unsubscribe">Unsubscribe</string>
     <string name="simon" translatable="false">Simon</string>
 
+    <string name="my_collections">My Collections</string>
     <string name="collection_books">Collection Books</string>
     <string name="delete_collection">Delete collection</string>
     <string name="remove_book">Remove book</string>

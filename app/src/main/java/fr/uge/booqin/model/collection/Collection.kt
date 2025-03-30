@@ -55,11 +55,11 @@ data class CollectionDetailsResponseDTO(
 
 @Serializable
 data class CollectionDetailsInMyCollectionsDTO(
-    val id: Long,
+    val id: Long?,
     val title: String,
     val visible: Boolean,
-    val description: String,
-    val user: UserDetailsInCollectionDTO
+    val description: String?,
+    val user: UserDetailsInCollectionDTO?
 )
 
 @Serializable

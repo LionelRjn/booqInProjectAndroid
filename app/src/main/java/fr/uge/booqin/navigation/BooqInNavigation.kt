@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Home
@@ -61,6 +62,7 @@ import fr.uge.booqin.screen.book.LoanableBookScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.CollectionDetailScreen
+import fr.uge.booqin.screen.collection.MyCollectionsScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen
 import fr.uge.booqin.screen.follow.SubscriptionsScreen
 import fr.uge.booqin.screen.games.CodeEntryScreen
@@ -103,6 +105,7 @@ sealed class Screen(val route: String, @StringRes val labelResId: Int, val icon:
     data object HiddenGames : Screen("games", R.string.hidden_games, {Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.hidden_games))})
     data object ToLend : Screen("to_lend", R.string.to_lend, {})
     data object Borrowed : Screen("borrowed", R.string.borrowed, {})
+    data object MyCollections : Screen("my_collections", R.string.my_collections, { Icon(Icons.Outlined.Collections, contentDescription = stringResource(R.string.my_collections)) })
 
     // other screen
     data object BookDetail : Screen("book_detail/{id}", 0, {}) {
@@ -346,6 +349,7 @@ fun NavigationHost(navController: NavHostController) {
         composable(Screen.Sudoku.route) { SudokuScreen(navController) }
         composable(Screen.Simon.route) { SimonScreen() }
 
+        composable(Screen.MyCollections.route) { MyCollectionsScreen(navController) }
         composable(
             Screen.CollectionDetail.route,
             arguments = listOf(navArgument("id") { type = NavType.LongType })

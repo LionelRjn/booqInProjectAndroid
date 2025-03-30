@@ -128,6 +128,14 @@ fun SideNavigationBar(navController: NavHostController, drawerState: DrawerState
             currentRoute
         )
 
+        DrawerItem(
+            screen = Screen.MyCollections,
+            navController = navController,
+            drawerState = drawerState,
+            scope = scope,
+            currentRoute
+        )
+
         listOf(Screen.ToLend, Screen.Borrowed).forEach { screen ->
             DrawerItem(
                 screen = screen,

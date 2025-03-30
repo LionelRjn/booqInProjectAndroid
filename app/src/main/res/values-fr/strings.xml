@@ -150,7 +150,7 @@
     <string name="book_detail_unnotify">Ne plus notifier</string>
     <string name="subscribe">S\'abonner</string>
     <string name="unsubscribe">Se désabonner</string>
-
+    <string name="my_collections">Mes Collections</string>
     <string name="collection_books">Livres de la collection</string>
     <string name="delete_collection">Supprimer la collection</string>
     <string name="remove_book">Retirer le livre</string>
