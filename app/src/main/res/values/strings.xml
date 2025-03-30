@@ -184,6 +184,13 @@
     <string name="create_collection_title" translatable="false">Create Collection</string>
     <string name="edit_collection_title" translatable="false">Edit Collection</string>
 
+    <string name="title" translatable="false">Title</string>
+    <string name="description" translatable="false">Description</string>
+    <string name="visibility" translatable="false">Visibility:</string>
+    <string name="validate" translatable="false">Validate</string>
+    <string name="visibility_public" translatable="false">Public</string>
+    <string name="visibility_private" translatable="false">Private</string>
+
     <string name="just_now">Just now</string>
     <string name="unknown_time">Unknown time</string>
 

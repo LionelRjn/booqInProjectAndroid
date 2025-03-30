@@ -236,6 +236,7 @@ fun MyCollectionsScreen(navController: NavController) {
             onDismiss = { showCreateDialog = false },
             onSubmit = { title, description, visible ->
                 viewModel.createCollection(context, title, description, visible)
+                showCreateDialog = false
             }
         )
     }
@@ -256,6 +257,7 @@ fun MyCollectionsScreen(navController: NavController) {
                         description,
                         visible
                     )
+                    showEditDialog = false
                 }
             )
         }
@@ -385,7 +387,7 @@ fun CollectionFormDialog(
             TextField(
                 value = titleState,
                 onValueChange = { titleState = it },
-                label = { Text("Titre") },
+                label = { Text(stringResource(R.string.title)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -394,7 +396,7 @@ fun CollectionFormDialog(
             TextField(
                 value = descriptionState,
                 onValueChange = { descriptionState = it },
-                label = { Text("Description") },
+                label = { Text(stringResource(R.string.description)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -404,20 +406,20 @@ fun CollectionFormDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Visibilité:")
+                Text(stringResource(R.string.visibility))
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = { visibilityState = true },
                     enabled = !visibilityState
                 ) {
-                    Text("Publique")
+                    Text(stringResource(R.string.visibility_public))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = { visibilityState = false },
                     enabled = visibilityState
                 ) {
-                    Text("Privée")
+                    Text(stringResource(R.string.visibility_private))
                 }
             }
 
@@ -429,7 +431,7 @@ fun CollectionFormDialog(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Valider")
+                Text(stringResource(R.string.validate))
             }
         }
     }
