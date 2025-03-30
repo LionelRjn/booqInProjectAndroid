@@ -29,7 +29,12 @@ class AuthRepository {
                         ApiResponseGenericError("Données de réponse vides")
                     }
                 } else {
-                    ApiResponseGenericError("Erreur: ${response.code()} - ${response.message()}")
+                    if (response.code() == 401) {
+                        ApiResponseGenericError("Nom d'utilisateur ou mot de passe incorrect")
+                    } else {
+                        ApiResponseGenericError("Erreur: ${response.code()} - ${response.message()}")
+                    }
+
                 }
             } catch (e: Exception) {
                 ApiResponseGenericError("Erreur de connexion: ${e.message}")
