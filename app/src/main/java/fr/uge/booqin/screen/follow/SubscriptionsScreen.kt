@@ -2,6 +2,7 @@ package fr.uge.booqin.screen.follow
 
 import SubscribeRepository
 import SubscriptionsViewModel
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -121,8 +122,11 @@ fun UserList(users: List<FollowUserDetailsDTO>, avController: NavController) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(users) { user ->
             Card(
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .padding(8.dp)
+                    .clickable { avController.navigate("user_detail/${user.id}") },
                 elevation = CardDefaults.cardElevation(4.dp)
+
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(text = user.username, style = MaterialTheme.typography.titleMedium)
@@ -147,7 +151,8 @@ fun BookList(books: List<BookDetailsDTO>, avController: NavController) {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(0.dp),
+                    .padding(0.dp)
+                    .clickable { avController.navigate("book_detail/${book.id}") },
                 elevation = CardDefaults.cardElevation(4.dp)
             ) {
                 Column(
@@ -178,7 +183,8 @@ fun CollectionList(collections: List<CollectionDTO>, avController: NavController
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(collections) { collection ->
             Card(
-                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(8.dp)
+                    .clickable { avController.navigate("collection_detail/${collection.id}") },
                 elevation = CardDefaults.cardElevation(4.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
