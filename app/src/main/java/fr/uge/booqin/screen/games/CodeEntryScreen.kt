@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import fr.uge.booqin.R
-import fr.uge.booqin.screen.book.Screen
+import fr.uge.booqin.navigation.Screen
 
 @Composable
 fun CodeEntryScreen(navController: NavHostController) {

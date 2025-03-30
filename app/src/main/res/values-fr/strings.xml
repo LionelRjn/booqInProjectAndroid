@@ -148,4 +148,6 @@
     <string name="sudoku_new_game">Nouvelle partie</string>
     <string name="book_detail_notify">Notifier</string>
     <string name="book_detail_unnotify">Ne plus notifier</string>
+    <string name="subscribe">S\'abonner</string>
+    <string name="unsubscribe">Se désabonner</string>
 </resources>

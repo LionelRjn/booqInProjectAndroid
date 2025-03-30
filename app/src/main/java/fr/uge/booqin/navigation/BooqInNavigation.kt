@@ -1,4 +1,4 @@
-package fr.uge.booqin.screen.book
+package fr.uge.booqin.navigation
 
 import SimonScreen
 import SubscribeRepository
@@ -54,8 +54,10 @@ import fr.uge.booqin.R
 import fr.uge.booqin.api.GlobalAuthState
 import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.bookapi.googlebooks.deactivateService
-import fr.uge.booqin.navigation.BottomNavigationBar
-import fr.uge.booqin.navigation.SideNavigationBar
+import fr.uge.booqin.screen.book.BookDetailScreen
+import fr.uge.booqin.screen.book.BookRegisterScreen
+import fr.uge.booqin.screen.book.ISBNScannerScreen
+import fr.uge.booqin.screen.book.LoanableBookScreen
 import fr.uge.booqin.screen.cart.CartScreen
 import fr.uge.booqin.screen.cart.PaymentFormScreen
 import fr.uge.booqin.screen.collection.SmartCollectionScreen

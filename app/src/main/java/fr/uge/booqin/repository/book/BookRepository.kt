@@ -192,16 +192,17 @@ class BookRepository {
     }
 
 
-    suspend fun toggleFollow(bookId: Long): ApiResponse<Unit> {
+    suspend fun toggleFollow(context: Context, bookId: Long): ApiResponse<Unit> {
         return try {
             val response =  RetrofitClient.subscribeService.subscribeBook(bookId)
-            if (response.isSuccessful) {
-                ApiResponse.Success(Unit)
-            } else {
-                ApiResponseGenericError("Erreur serveur")
+            when(response.code()) {
+                HTTP_OK -> ApiResponse.Success(Unit)
+                else -> ApiResponseGenericError(context.getString(R.string.unknown_error))
             }
-        } catch (e: Exception) {
-            ApiResponseGenericError(e.message ?: "Erreur inconnue")
+        } catch (e: IOException) {
+            ApiResponseGenericError(context.getString(R.string.connection_error))
+        } catch (e: HttpException) {
+            ApiResponseGenericError(context.getString(R.string.server_error), e.code())
         }
     }
 

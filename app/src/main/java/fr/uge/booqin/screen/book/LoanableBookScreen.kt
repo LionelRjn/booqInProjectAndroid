@@ -51,6 +51,7 @@ import fr.uge.booqin.R
 import fr.uge.booqin.model.Page
 import fr.uge.booqin.model.book.LoanableBook
 import fr.uge.booqin.model.book.LoanableBookStatus
+import fr.uge.booqin.navigation.Screen
 import fr.uge.booqin.utils.api.ApiResponseHandler
 import fr.uge.booqin.utils.book.BookImageComponent
 import fr.uge.booqin.utils.dialog.ConfirmDialog
