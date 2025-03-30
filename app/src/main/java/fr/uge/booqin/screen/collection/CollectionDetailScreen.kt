@@ -59,7 +59,7 @@ fun CollectionDetailScreen(
         deleteResult?.let { response ->
             when (response) {
                 is ApiResponse.Success -> {
-                    val redirectUrl = response.data["redirectUrl"] ?: "my-collections"
+                    val redirectUrl = response.data["redirectUrl"] ?: "my_collections"
                     navController.navigate(redirectUrl) {
                         popUpTo("collection_detail/$collectionId") { inclusive = true }
                     }
@@ -68,7 +68,8 @@ fun CollectionDetailScreen(
                     Toast.makeText(context, response.message, Toast.LENGTH_SHORT).show()
                 }
 
-                ApiResponse.Loading -> TODO()
+                ApiResponse.Loading -> {
+                }
             }
         }
     }
