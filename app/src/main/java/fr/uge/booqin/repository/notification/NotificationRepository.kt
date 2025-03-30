@@ -6,7 +6,7 @@ import fr.uge.booqin.api.RetrofitClient
 import fr.uge.booqin.model.notification.NotificationDTO
 import retrofit2.Response
 
-// NotificationRepository.kt
+
 class NotificationRepository {
     suspend fun getNotifications(): ApiResponse<List<NotificationDTO>> {
         return try {
@@ -25,7 +25,7 @@ class NotificationRepository {
         return try {
             val response: Response<Unit> = RetrofitClient.notificationService.deleteNotification(id)
 
-            if (response.isSuccessful) { // Même correction ici
+            if (response.isSuccessful) {
                 ApiResponse.Success(Unit)
             } else {
                 ApiResponseGenericError("Erreur: ${response.code()}")

@@ -122,7 +122,6 @@ fun ValidationForm(
             )
         )
 
-        // Affichage des erreurs
         errorMessage?.let { error ->
             Text(
                 text = error,

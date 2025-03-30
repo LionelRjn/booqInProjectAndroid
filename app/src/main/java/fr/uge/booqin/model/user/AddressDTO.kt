@@ -23,21 +23,5 @@ data class AddressDTO(
             )
         }
 
-        fun toAddress(dto: AddressDTO): Address? {
-            if (dto.city == null || dto.streetName == null || dto.streetNumber == null ||
-                dto.zipCode == null
-            ) {
-                return null
-            }
-
-            return Address(
-                id = dto.id ?: -1L,
-                city = dto.city,
-                streetName = dto.streetName,
-                streetNumber = dto.streetNumber,
-                zipCode = dto.zipCode,
-                country = dto.country
-            )
-        }
     }
 }
